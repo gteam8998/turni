@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Turni Arese</title>
-<!-- versione 2026.11.28-86 -->
+<!-- versione 2026.12.02-87 -->
 <meta name="description" content="Turni e agenda del reparto Telefonia &amp; Service, MediaWorld Arese">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)">
@@ -1551,7 +1551,7 @@ function qrSvg(text, color = "#0B1220", bg = "#FFFFFF") {
 if (typeof module !== "undefined") module.exports = { QRGEN, qrSvg };
 
 </script>
-<script src="firebase-config.js?v=2026.11.28-86"></script>
+<script src="firebase-config.js?v=2026.12.02-87"></script>
 <script>
 (() => {
 "use strict";
@@ -3846,7 +3846,7 @@ const known = date => !!(P.shifts[date] || S.shifts[date]);
 const AVIS_MIN = 8 * 60;
 const absOf = (date, id) => { const d = P.shifts[date] || S.shifts[date] || {}; return (d.abs && d.abs[id]) || ""; };
 /* motivo di un giorno senza turno, con la dicitura del foglio */
-const ABSN = {R: "Riposo", F: "Ferie", FER: "Ferie", AVIS: "AVIS", MAL: "Malattia", PERM: "Permesso", ROL: "ROL", CONG: "Congedo", MAT: "Maternità"};
+const ABSN = {R: "Riposo", A: "Assente", F: "Ferie", FER: "Ferie", AVIS: "AVIS", MAL: "Malattia", PERM: "Permesso", ROL: "ROL", CONG: "Congedo", MAT: "Maternità"};
 const absName = c => ABSN[c] || (c ? c.charAt(0) + c.slice(1).toLowerCase() : "Riposo");
 const paidMins = (date, id) => mins(myRows(date, id)) || (absOf(date, id) === "AVIS" ? AVIS_MIN : 0);
 const hm = m => { const h = Math.floor(m / 60), r = m % 60; return r ? `${h} h ${pad(r)}` : `${h} h`; };
