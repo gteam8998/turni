@@ -1,6 +1,6 @@
 /* Service worker: tiene in memoria l'app per aprirla subito, anche con rete scarsa.
-   I dati (Firebase) e la lettura delle foto (Gemini) passano sempre da internet. */
-const CACHE = "turni-2026.12.02-87";
+   I dati (Firebase) passano sempre da internet; il lettore dei PDF (lib/pdfjs) resta sul telefono dopo il primo uso. */
+const CACHE = "turni-2026.12.02-88";
 const LIBS = "turni-libs-1";              // non cambia a ogni versione: le librerie restano
 const SHELL = ["./", "manifest.webmanifest", "icons/logo-192.png", "icons/logo-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
@@ -11,7 +11,7 @@ self.addEventListener("fetch", e => {
   /* librerie di Firebase (versione fissa nell'indirizzo) e font: le tengo sul telefono, così l'app si apre senza riscaricarle */
   if (u.origin !== location.origin){
     const keep = (u.hostname === "www.gstatic.com" && u.pathname.startsWith("/firebasejs/")) || u.hostname === "fonts.gstatic.com" || u.hostname === "fonts.googleapis.com";
-    if (!keep) return;                                                                  // dati di Firebase, Gemini, notifiche: sempre rete
+    if (!keep) return;                                                                  // dati di Firebase, notifiche: sempre rete
     const net = c => fetch(e.request).then(r => { if (r.ok || r.type === "opaque") c.put(e.request, r.clone()); return r; });
     e.respondWith(caches.open(LIBS).then(c => c.match(e.request).then(hit => {
       if (!hit) return net(c);

@@ -3,13 +3,13 @@
 App per il telefono e per il PC del banco, senza account Claude e senza abbonamenti.
 
 - **Balordi (colleghi)**: entrano con nome, cognome e password (così due colleghi con lo stesso nome non si confondono) e vedono solo la loro area. La loro area mostra i turni, la settimana, il monte ore e gli appuntamenti del Service che cadono nel loro turno. Poi c'è l'ingranaggio con tema, ore da contratto, foto profilo, password ed esci.
-- **Responsabile (tu)**: la tua area, l'agenda, il caricamento delle foto degli orari e la gestione degli accessi.
+- **Responsabile (tu)**: la tua area, l'agenda, il caricamento del PDF degli orari e la gestione degli accessi.
 - **PC del banco**: solo l'agenda, collegato con un codice postazione.
 
 Tutto è gratuito:
 - l'app sta su **GitHub Pages**;
 - i dati stanno su **Firebase**, piano gratuito Spark, senza carta di credito;
-- le foto dei fogli le legge **Gemini**, con una chiave gratuita di Google AI Studio.
+- il PDF degli orari lo legge l'app da sola, senza AI (con **pdf.js** di Mozilla, nella cartella `lib/pdfjs`).
 
 Tempo per attivarla: circa 20 minuti, una volta sola.
 
@@ -56,16 +56,9 @@ Tempo per attivarla: circa 20 minuti, una volta sola.
    - **iPhone**: in Safari tocca **Condividi › Aggiungi alla schermata Home**.
    - **Android**: in Chrome apri il menu **⋮ › Installa app**.
 
-## 4. La chiave di Gemini (lettura delle foto)
+## 4. Lettura degli orari
 
-1. Apri <https://aistudio.google.com/apikey> e premi **Create API key**. Se te lo chiede, scegli il progetto `turni-arese`.
-2. Copia la chiave (inizia con `AIza…`).
-3. Nell'app apri **Impostazioni › Lettura delle foto**, incolla la chiave e premi **Salva e prova**.
-   - L'app sceglie da sola il miglior modello gratuito disponibile.
-   - La chiave la vede solo il responsabile.
-4. Consigliato: limita la chiave al tuo sito. Su <https://console.cloud.google.com> vai in **API e servizi › Credenziali** e apri la chiave. In "Restrizioni delle applicazioni" scegli **Siti web** e aggiungi `https://gteam8998.github.io/*`.
-
-Sul piano gratuito Google può usare le immagini inviate per migliorare i suoi servizi. Ci sono anche limiti giornalieri, circa una ventina di foto al giorno con il modello migliore. Se finiscono, l'app passa da sola a un modello più leggero.
+Non serve nessuna chiave: l'app legge da sola il PDF «Sintesi settimana» esportato dal programma degli orari (vedi il punto 7).
 
 ## 5. Far entrare un collega
 
@@ -81,18 +74,20 @@ Sul piano gratuito Google può usare le immagini inviate per migliorare i suoi s
 
 ## 7. Caricare gli orari
 
-**Carica foto** (solo il responsabile) funziona così:
-1. Scatta una foto o sceglila dalla galleria. Puoi metterne anche tante insieme.
-2. Premi **Leggi i turni**. Gemini trascrive la tabella e l'app confronta le colonne Da/A con le celle colorate: se non tornano, segna **Da controllare** e mostra la riga sulla foto.
-3. Si salvano:
-   - chi è in TLC o HE;
-   - i balordi già in elenco qualunque sia il reparto del giorno (TV, PE…). Nell'agenda di Telefonia e Service compaiono solo le ore TLC e HE; nella loro area vedono tutte le ore, con il reparto.
-4. Controlla le schede e premi **Salva i turni**.
+**Carica** (solo il responsabile) funziona così:
+1. Dal programma degli orari esporta la **Sintesi settimana** in PDF (titolo «ORARI ARESE», una riga per persona, Da/A/TOT per ogni giorno).
+2. Nell'app tocca **Scegli il PDF**: lo legge in un attimo, senza AI. Puoi sceglierne anche più di uno insieme.
+   - Per ogni persona prende gli orari di ogni giorno e il reparto della riga (AdL); le righe sotto senza nome sono gli altri reparti della stessa persona.
+   - R = riposo, F = ferie, A = assente (malattia o altri motivi), AVIS = donazione del sangue.
+   - Le righe vuote per tutta la settimana non si caricano e finiscono in **Da sapere**.
+   - Se il PDF non ha questa forma (per esempio se un giorno il programma cambia l'esportazione), l'app si ferma e lo dice: non indovina.
+3. Controlla le schede e premi **Salva i turni**.
+
+Hai solo le foto dei fogli? Mandale a Claude con la skill «leggi-fogli-turni», copia la risposta e incollala in **Hai solo le foto dei fogli?**.
 
 ## 8. Limiti gratuiti (abbondanti per un reparto)
 
 - **Firestore**: 1 GB di spazio, 50.000 letture e 20.000 scritture al giorno.
-- **Gemini**: limiti al minuto e al giorno, visibili su AI Studio.
 - **GitHub Pages**: gratuito per i repository pubblici.
 
 ## 9. Dati personali

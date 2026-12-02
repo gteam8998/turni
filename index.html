@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Turni Arese</title>
-<!-- versione 2026.12.02-87 -->
+<!-- versione 2026.12.02-88 -->
 <meta name="description" content="Turni e agenda del reparto Telefonia &amp; Service, MediaWorld Arese">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)">
@@ -364,6 +364,7 @@ button.who:hover{background:var(--hover)}
 .step.muted{opacity:.55}
 .step p{margin:0;color:var(--ink-2)}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick.pick1{grid-template-columns:1fr}
 @media (max-width:480px){.pick{grid-template-columns:1fr}}
 .pick label{min-height:72px;border-radius:16px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:18px;cursor:pointer;background:var(--bg);text-align:center;padding:8px}
 .pick label:hover{background:var(--hover)}
@@ -1366,7 +1367,7 @@ try{var m=localStorage.getItem("ui-mode"),r=document.documentElement,c=null;if(m
     <aside class="side">
       <div class="side-actions">
         <button class="new-btn w-only" data-act="new-appt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nuovo appuntamento</button>
-        <button class="photo-btn adm-only" data-act="go-upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Carica le foto degli orari</button>
+        <button class="photo-btn adm-only" data-act="go-upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>Carica il PDF degli orari</button>
       </div>
       <div class="minical" id="minical"></div>
       <div class="side-box">
@@ -1434,7 +1435,7 @@ try{var m=localStorage.getItem("ui-mode"),r=document.documentElement,c=null;if(m
 <div class="wrap" id="upload" hidden>
   <div class="up">
     <div class="up-top">
-      <h1>Foto dei turni</h1>
+      <h1>Carica i turni</h1>
       <button class="btn" data-act="nav" data-to=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Indietro</button>
     </div>
     <div id="upMsg"></div>
@@ -1551,7 +1552,7 @@ function qrSvg(text, color = "#0B1220", bg = "#FFFFFF") {
 if (typeof module !== "undefined") module.exports = { QRGEN, qrSvg };
 
 </script>
-<script src="firebase-config.js?v=2026.12.02-87"></script>
+<script src="firebase-config.js?v=2026.12.02-88"></script>
 <script>
 (() => {
 "use strict";
@@ -1628,6 +1629,7 @@ const PRESETS = [
   ["9–13 e 14–18", [["09:00","13:00"],["14:00","18:00"]]], ["13–21", [["13:00","21:00"]]]
 ];
 const ICON = {
+  pdf: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>`,
   copy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>`,
   close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>`,
   folder: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>`,
@@ -1797,7 +1799,7 @@ function renderShifts(){
   const body = $("#shiftBody");
   if (!S.staff.length){
     $("#restBody").innerHTML = "";
-    body.innerHTML = `<div class="empty"><h3>Nessun balordo in elenco</h3><p>Aggiungi i balordi di Telefonia e Service, oppure leggi le foto dei fogli orari: i nomi vengono aggiunti da soli.</p>${S.canShift ? `<button class="btn primary" data-act="staff">Aggiungi balordi</button>` : ""}</div>`;
+    body.innerHTML = `<div class="empty"><h3>Nessun balordo in elenco</h3><p>Aggiungi i balordi di Telefonia e Service, oppure carica il PDF degli orari: i nomi vengono aggiunti da soli.</p>${S.canShift ? `<button class="btn primary" data-act="staff">Aggiungi balordi</button>` : ""}</div>`;
     return;
   }
   body.innerHTML = S.view === "day" ? dayTimeline(isToday) : weekTable();
@@ -1833,7 +1835,7 @@ function dayTimeline(isToday){
     <div class="tl-row tl-fasce"><div></div><div class="track">${fbands}</div></div>
     <div class="tl-row tl-hours"><div></div><div class="track">${ticks}${nowTag}</div></div>`;
   const working = staff.filter(st => { const bl = sorted(rows[st.id]); return FA ? inFascia(bl, FA.k).length : bl.length; });
-  if (!working.length) return `<div class="empty"><h3>Nessun balordo${deptLabel()} in turno ${FA ? FA.di + " " : ""}questo giorno</h3>${S.canShift ? `<p>Carica la foto del foglio orari, oppure clicca su un nome qui sotto per scrivere il turno a mano.</p>` : `<p>I turni di questo giorno non sono ancora stati caricati.</p>`}${S.canShift ? `<button class="btn primary" data-act="go-upload">${ICON.cam}Carica foto dei turni</button>` : ""}</div>`;
+  if (!working.length) return `<div class="empty"><h3>Nessun balordo${deptLabel()} in turno ${FA ? FA.di + " " : ""}questo giorno</h3>${S.canShift ? `<p>Carica il PDF degli orari, oppure clicca su un nome qui sotto per scrivere il turno a mano.</p>` : `<p>I turni di questo giorno non sono ancora stati caricati.</p>`}${S.canShift ? `<button class="btn primary" data-act="go-upload">${ICON.cam}Carica foto dei turni</button>` : ""}</div>`;
   for (const st of working){
     const bl = sorted(rows[st.id]);
     const off = !bl.length, dp = deptOn(st, S.sel);
@@ -2277,7 +2279,6 @@ const when = iso => { const d = new Date(iso); if (isNaN(d)) return ""; return `
 function upGate(){
   if (!S.db) return `<div class="reading"><span class="spin"></span>Collegamento…</div>`;
   if (!isAdmin()) return `<div class="doubts"><b>Solo il responsabile carica gli orari</b>Qui trovi i tuoi turni appena vengono caricati.</div>`;
-  if (false) return `<div class="doubts"><b>Lettura automatica non ancora attiva</b>Inserisci la chiave gratuita di Gemini in Impostazioni › Lettura delle foto. Intanto puoi scrivere i turni a mano dall'agenda.</div><button class="btn primary" data-act="nav" data-to="set">Vai alle impostazioni</button>`;
   return "";
 }
 
@@ -2288,45 +2289,126 @@ function renderUpload(){
   const b = $("#upBody");
   if (U.step === "done"){
     b.innerHTML = `<div class="done-box"><h2>Turni salvati</h2><p style="margin:0">${U.saved || !U.savedArch ? `Ho inserito ${U.saved} ${U.saved === 1 ? "turno" : "turni"} nell'agenda${U.savedDays > 1 ? ` su ${U.savedDays} giorni` : U.lastDate ? ` per ${esc(dateLong(U.lastDate).toLowerCase())}` : ""}.` : ""}${U.savedArch ? ` ${U.savedArch === 1 ? "Messo da parte 1 turno di un collega non in elenco: lo prende quando lo aggiungi." : `Messi da parte ${U.savedArch} turni di colleghi non in elenco: li prendono quando li aggiungi.`}` : ""}</p>
-      <div class="actions"><button class="btn primary big" data-act="go-agenda-day">Vedi l'agenda</button><button class="btn big" data-act="up-again">Carica altri fogli</button></div></div>`;
+      <div class="actions"><button class="btn primary big" data-act="go-agenda-day">Vedi l'agenda</button><button class="btn big" data-act="up-again">Carica un altro PDF</button></div></div>`;
     return;
   }
-  const n = U.files.length;
-  const badge = f => f.status === "ok" ? `<span class="fstat ok">letto</span>` : f.status === "err" ? `<span class="fstat err">non letto</span>` : f.status === "run" ? `<span class="fstat run">${f.rows ? f.rows + " righe…" : "lettura…"}</span>` : "";
-  let h = `<section class="step"><div class="step-h"><b>${ICON.cam}</b><h2>Fotografa i fogli orari</h2></div>
-    <p>Fai una foto per ogni foglio, dritta e con tutta la tabella dentro, griglia oraria compresa. Puoi caricarne quante vuoi: anche tutti i fogli del mese insieme.</p>
-    ${n ? `<p class="fcount"><b>${n} ${n === 1 ? "foto pronta" : "foto pronte"}</b>${U.step === "pick" && n > 1 ? ` <button class="btn ghost" data-act="up-clear" data-confirm="Sì, togli tutte">Togli tutte</button>` : ""}</p>
-      <div class="thumbs">${U.files.map((f, i) => `<figure>${f.url ? `<img src="${f.url}" alt="Foglio ${i+1}" loading="lazy">` : `<div class="noimg">${ICON.folder}<span>${esc(f.name || "Drive")}</span></div>`}<figcaption>${i+1} ${badge(f)}</figcaption>${U.step === "pick" ? `<button class="icon-btn rm" data-act="up-rm" data-i="${i}" aria-label="Togli foto ${i+1}" title="Togli questa foto">${ICON.close}</button>` : ""}</figure>`).join("")}</div>` : ""}
-    ${U.step === "pick" ? `<div class="pick${n ? "" : " pick0"}">
-      <label class="go" for="upCam">${ICON.cam}${n ? "Scatta un'altra foto" : "Scatta una foto"}<input type="file" id="upCam" accept="image/*" capture="environment"></label>
-      <label for="upGal">${ICON.img}Scegli dalla galleria<small>puoi selezionarne tante</small><input type="file" id="upGal" accept="image/*,.heic,.heif" multiple></label>
-    </div>` : ""}
-  </section>`;
-  /* senza chiave Gemini la lettura la fa Claude: resta solo il riquadro dove incollarla */
-  if (!AI.key && U.step === "pick") h = "";
-  if (U.step === "pick") h += `<details class="step paste"${U.pasteOpen || !AI.key ? " open" : ""}><summary><b>Incolla la lettura di Claude</b><small>Mandi la foto a Claude, copi la sua risposta e la incolli qui</small></summary>
+  /* il PDF «Sintesi settimana» del programma degli orari: l'app lo legge da sola, senza AI */
+  let h = "";
+  if (U.step === "pick") h += `<section class="step"><div class="step-h"><b>${ICON.pdf}</b><h2>Carica il PDF della settimana</h2></div>
+    <p>Dal programma degli orari esporta la <b>Sintesi settimana</b> in PDF e sceglila qui: l'app la legge da sola in un attimo. Puoi sceglierne anche più di una.</p>
+    <div class="pick pick0 pick1"><label class="go" for="upPdf">${ICON.pdf}Scegli il PDF<small>Sintesi settimana · ORARI ARESE</small><input type="file" id="upPdf" accept="application/pdf,.pdf" multiple></label></div>
+  </section>
+  <details class="step paste"${U.pasteOpen ? " open" : ""}><summary><b>Hai solo le foto dei fogli?</b><small>Mandale a Claude, copia la sua risposta e incollala qui</small></summary>
     <textarea id="upPaste" rows="7" spellcheck="false" autocapitalize="off" placeholder="TURNI 2026-11-01&#10;Nome | Cognome | 09:00-13:00 | TLC 09:00-13:00">${esc(U.paste || "")}</textarea>
     <button class="btn primary big" data-act="up-paste" style="width:100%">Controlla i turni incollati</button></details>`;
-  if (AI.key && !n && U.step === "pick") h += `<ul class="tips" aria-label="Per una foto che si legge bene"><li><b>Dritta</b>Dall'alto, senza storcere il foglio</li><li><b>Tutta</b>Nomi, Da/A e la griglia oraria</li><li><b>Luce</b>Niente riflessi né ombre sopra</li><li><b>Una per foglio</b>Di solito sono due al giorno</li></ul>`;
-  if (AI.key && n && U.step === "pick") h += `<button class="btn primary big" data-act="up-read" style="width:100%">Leggi i turni ${n === 1 ? "dalla foto" : `dalle ${n} foto`}</button>${n > 4 ? `<p class="tip">Ci vuole circa mezzo minuto per foto: ${n} foto ≈ ${Math.max(1, Math.round(n * 0.5))} minuti. Tieni l'app aperta.</p>` : ""}`;
-  if (U.step === "reading"){
-    h += `<section class="step"><div class="step-h"><b>2</b><h2>Sto leggendo i fogli…</h2></div>
-      <div class="reading"><span class="spin"></span><span><span id="upProg">${esc(U.progress)}</span><br><small style="font-weight:400">Di solito bastano 20–40 secondi per foto. Tieni l'app aperta in primo piano.</small></span></div>
-      <button class="btn" data-act="up-stop" style="justify-self:start">Ferma e controlla quelle già lette</button></section>`;
-  }
+  if (U.step === "reading") h += `<section class="step"><div class="step-h"><b>${ICON.pdf}</b><h2>Leggo il PDF…</h2></div>
+    <div class="reading"><span class="spin"></span><span id="upProg">${esc(U.progress)}</span></div></section>`;
   if (U.step === "review") h += reviewHtml();
   b.innerHTML = h;
-  b.querySelectorAll('input[type=file]').forEach(inp => inp.addEventListener("change", onPick));
+  b.querySelectorAll('input[type=file]').forEach(inp => inp.addEventListener("change", onPdf));
   if (U.step === "review") bindReview();
 }
 
-function onPick(e){
-  const list = [...(e.target.files || [])]; if (!list.length) return;
-  for (const f of list){
-    if (!/^image\//.test(f.type) && !/\.(jpe?g|png|webp|heic|heif|gif)$/i.test(f.name)) { U.err = "Uno dei file non è una foto. Scegli solo immagini."; continue; }
-    U.files.push({file: f, url: URL.createObjectURL(f), status: ""}); U.err = "";
+async function onPdf(e){
+  const list = [...(e.target.files || [])]; e.target.value = ""; if (!list.length) return;
+  if (list.some(f => !/pdf/i.test(f.type) && !/\.pdf$/i.test(f.name))){ U.err = "Scegli un file PDF: la «Sintesi settimana» esportata dal programma degli orari."; return renderUpload(); }
+  U.step = "reading"; U.err = ""; U.groups = []; U.doubts = []; U.progress = list[0].name; renderUpload();
+  const results = [];
+  for (const [i, f] of list.entries()){
+    U.progress = list.length > 1 ? `${f.name} · ${i + 1} di ${list.length}` : f.name; const pr = $("#upProg"); if (pr) pr.textContent = U.progress;
+    try {
+      const out = parseClaude(await pdfTurni(await pdfItems(f)));
+      if (!out.days.some(d => d.rows.length)) throw {code: "pdf_vuoto"};
+      results.push({i, out});
+    } catch (er) { U.step = "pick"; U.err = pdfErr(er, f.name); return renderUpload(); }
   }
-  U.step = "pick"; renderUpload();
+  U.model = "PDF"; U.src = list.map(f => f.name).join(", ");
+  ingest(results); U.step = "review"; renderUpload(); window.scrollTo(0, 0);
+}
+function pdfErr(e, name){
+  const c = e && e.code, q = `«${name}»`;
+  if (c === "pdf_forma") return `${q} non è la «Sintesi settimana» degli orari: non trovo la tabella con Nome, Cognome, AdL e i sette giorni. Esporta quella dal programma e riprova.`;
+  if (c === "pdf_date") return `In ${q} non trovo le date dei sette giorni: esporta di nuovo la «Sintesi settimana» e riprova.`;
+  if (c === "pdf_cella") return `In ${q} c'è un orario a metà (solo l'inizio o solo la fine) per ${e.who} il ${+e.dt.slice(8)}/${+e.dt.slice(5, 7)}: correggilo nel programma ed esporta di nuovo il PDF.`;
+  if (c === "pdf_vuoto") return `In ${q} non c'è nessun turno da caricare.`;
+  if (e && e.name === "PasswordException") return `${q} è protetto da password: esportalo di nuovo senza password.`;
+  if (e && /InvalidPDF|FormatError/.test(e.name || "")) return `${q} non è un PDF che riesco ad aprire: esportalo di nuovo dal programma degli orari.`;
+  return `Non riesco ad aprire ${q}: controlla la connessione e riprova. Se succede ancora, il file potrebbe essere rovinato: esportalo di nuovo.`;
+}
+
+/* ---------- lettura del PDF «Sintesi settimana» (ORARI ARESE): niente AI, legge il testo scritto nel file ----------
+   Ogni cella del PDF è un pezzo di testo con la sua posizione: trovo la riga d'intestazione (Nome, Cognome, AdL, poi 7 volte Da A Da A TOT),
+   assegno ogni pezzo alla colonna più vicina e ricompongo i turni. Se il PDF non ha questa forma mi fermo e lo dico. */
+async function pdfTurni(pages){
+  const MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+  const TIME = /^\d{1,2}:\d{2}$/, hh = t => t.padStart(5, "0");
+  const giorni = new Map(), vuoti = new Map(), visti = new Set(), people = [];
+  let cur = null;                                   // una persona può continuare in cima alla pagina dopo
+  for (const items of pages){
+    const its = items.map(i => ({s: String(i.str || "").replace(/\s+/g, " ").trim(), x: i.x + (i.w || 0) / 2, y: i.y})).filter(i => i.s);
+    const nome = its.find(i => i.s === "Nome"); if (!nome) throw {code: "pdf_forma"};
+    const head = its.filter(i => Math.abs(i.y - nome.y) < 2).sort((a, b) => a.x - b.x);
+    const want = ["Nome", "Cognome", "AdL", ...Array(7).fill(["Da", "A", "Da", "A", "TOT"]).flat()];
+    if (head.length !== want.length || head.some((h, k) => h.s !== want[k])) throw {code: "pdf_forma"};
+    const cut = head.slice(1).map((h, k) => (head[k].x + h.x) / 2);                  // confini fra le colonne
+    const colOf = x => { let k = 0; while (k < cut.length && x >= cut[k]) k++; return k; };
+    /* le 7 date sono nella riga sopra l'intestazione: «lunedì 14 dicembre 2026» … */
+    const dates = its.filter(i => i.y > nome.y + 3 && i.y < nome.y + 30).sort((a, b) => a.x - b.x)
+      .map(i => i.s.toLowerCase().match(/(\d{1,2}) ([a-z]+) (\d{4})/)).filter(m => m && MESI.includes(m[2]))
+      .map(m => `${m[3]}-${String(MESI.indexOf(m[2]) + 1).padStart(2, "0")}-${m[1].padStart(2, "0")}`);
+    if (dates.length !== 7) throw {code: "pdf_date"};
+    /* righe della tabella: stesso y = stessa riga (il PDF ha y che sale verso l'alto) */
+    const rows = [];
+    its.filter(i => i.y < nome.y - 2).sort((a, b) => b.y - a.y || a.x - b.x).forEach(i => {
+      const r = rows.find(r => Math.abs(r.y - i.y) < 1.5); if (r) r.it.push(i); else rows.push({y: i.y, it: [i]});
+    });
+    rows.forEach(r => {
+      const c = {}; r.it.forEach(i => { const k = colOf(i.x); (c[k] = c[k] || []).push(i.s); });
+      const n = (c[0] || []).join(" "), g = (c[1] || []).join(" "), rep = (c[2] || []).join("").replace(/\s+/g, "");
+      if (n || g){ cur = {n, g, rows: []}; people.push(cur); }
+      if (!cur) return;
+      cur.rows.push({rep, dates, v: dates.map((_, d) => [0, 1, 2, 3].map(k => (c[3 + d * 5 + k] || []).join(" ")))});
+    });
+    dates.forEach(d => visti.add(d));
+  }
+  people.forEach(p => {
+    const ds = [...new Set(p.rows.flatMap(r => r.dates))];
+    ds.forEach(dt => {
+      const segs = []; let abs = "";
+      p.rows.forEach(({rep, dates, v}) => { const d = dates.indexOf(dt); if (d < 0) return; const x = v[d];
+        for (const k of [0, 2]){ const a = x[k], b = x[k + 1];
+          if (TIME.test(a) && TIME.test(b)) segs.push([hh(a), hh(b), rep]);
+          else if (TIME.test(a) || TIME.test(b)) throw {code: "pdf_cella", who: `${p.n} ${p.g}`, dt};
+          else if (a && !abs) abs = a.toUpperCase(); } });
+      segs.sort((a, b) => a[0].localeCompare(b[0]));
+      if (!giorni.has(dt)) giorni.set(dt, []);
+      if (segs.length || abs) giorni.get(dt).push({n: p.n, g: p.g, segs, abs});
+      else { const k = `${p.n} ${p.g}`; if (!vuoti.has(k)) vuoti.set(k, []); vuoti.get(k).push(dt); }
+    });
+  });
+  /* testo nello stesso formato della lettura fatta da Claude: poi passa dalla stessa strada (parseClaude → anteprima) */
+  const out = [];
+  [...giorni.keys()].sort().forEach(dt => {
+    out.push("TURNI " + dt);
+    giorni.get(dt).forEach(({n, g, segs, abs}) => {
+      if (!segs.length) return out.push(["R", "F", "AVIS"].includes(abs) ? `${n} | ${g} | ${abs}` : `${n} | ${g} | | ${abs}`);
+      const or = []; segs.forEach(([a, b]) => { const l = or[or.length - 1]; if (l && l[1] === a) l[1] = b; else or.push([a, b]); });
+      out.push(`${n} | ${g} | ${or.map(x => x.join("-")).join(", ")} | ${segs.map(([a, b, r]) => `${r} ${a}-${b}`).join(", ")}`);
+    });
+  });
+  vuoti.forEach((ds, k) => out.push(ds.length >= visti.size ? `? ${k}: riga vuota tutta la settimana, non caricato` : `? ${k}: niente orari né R il ${ds.map(d => +d.slice(8) + "/" + +d.slice(5, 7)).join(", ")}`));
+  return out.join("\n") + "\n";
+}
+/* dal file al testo: pdf.js (libreria libera di Mozilla, nella cartella lib/ dell'app) */
+async function pdfItems(file){
+  const lib = await import(new URL("lib/pdfjs/pdf.min.js", location.href).href);
+  lib.GlobalWorkerOptions.workerSrc = new URL("lib/pdfjs/pdf.worker.min.js", location.href).href;
+  const doc = await lib.getDocument({data: new Uint8Array(await file.arrayBuffer())}).promise, pages = [];
+  for (let n = 1; n <= doc.numPages; n++){
+    const tc = await (await doc.getPage(n)).getTextContent();
+    pages.push(tc.items.map(i => ({str: i.str, x: i.transform[4], y: i.transform[5], w: i.width})));
+  }
+  return pages;
 }
 
 /* foto HEIC degli iPhone: il browser del computer non le apre, le converto in JPG qui nella pagina */
@@ -2369,72 +2451,6 @@ async function loadBitmap(f){
   }
   return await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error("decode")); im.src = f.url; });
 }
-function crop(src, sx, sy, sw, sh, maxSide){
-  const k = Math.min(1, maxSide / Math.max(sw, sh));
-  const c = document.createElement("canvas"); c.width = Math.round(sw*k); c.height = Math.round(sh*k);
-  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
-  g.drawImage(src, sx, sy, sw, sh, 0, 0, c.width, c.height);
-  return new Promise(r => c.toBlob(r, "image/jpeg", 0.85));
-}
-/* ---------- lettura con Gemini (chiave gratuita di Google AI Studio) ----------
-   Una richiesta per foto: il foglio intero + 3 strisce ingrandite, risposta in JSON con schema fisso.
-   Poi è l'app a fare i controlli: colonne Da/A contro celle colorate, orari sulla mezz'ora, date. */
-const AI = {key: "", model: "", models: null};
-const GEM_MODELS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3-flash-preview", "gemini-2.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-flash-lite-latest"];
-/* modelli che in questa sessione hanno detto "non gratuito" o "limite di oggi finito": non li riprovo */
-const GEM_DEAD = {};
-const gemOk = () => { try { return localStorage.getItem("gem-ok") || ""; } catch { return ""; } };
-function modelsToTry(){
-  const pref = [...new Set([gemOk(), AI.model, ...GEM_MODELS].filter(Boolean))];
-  const av = Array.isArray(AI.models) && AI.models.length ? new Set(AI.models) : null;
-  const ok = pref.filter(m => !av || av.has(m));
-  return (ok.length ? ok : pref).filter(m => !GEM_DEAD[m]);
-}
-const blobB64 = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = () => rej(new Error("read")); r.readAsDataURL(b); });
-async function prepareImages(f){
-  const bmp = await loadBitmap(f);
-  const W = bmp.width, H = bmp.height, imgs = [await crop(bmp, 0, 0, W, H, 1600)];
-  const m = 3, ov = 0.07;
-  for (let k = 0; k < m; k++){
-    const y0 = Math.max(0, Math.round(H*(k/m - ov))), y1 = Math.min(H, Math.round(H*((k+1)/m + ov)));
-    imgs.push(await crop(bmp, 0, y0, W, y1 - y0, 2400));
-  }
-  return {images: imgs, desc: `le immagini dalla 2ª alla ${m + 1}ª sono ${m} strisce orizzontali dello stesso foglio a tutta larghezza, dall'alto in basso, ingrandite e un po' sovrapposte`};
-}
-const READ_SCHEMA = {type: "OBJECT", properties: {
-  giorni: {type: "ARRAY", items: {type: "OBJECT", properties: {
-    data: {type: "STRING", nullable: true},
-    righe: {type: "ARRAY", items: {type: "OBJECT", properties: {
-      y: {type: "NUMBER"}, nome: {type: "STRING"}, cognome: {type: "STRING"},
-      da: {type: "ARRAY", items: {type: "STRING"}}, a: {type: "ARRAY", items: {type: "STRING"}}, rep: {type: "STRING"},
-      celle: {type: "ARRAY", items: {type: "OBJECT", properties: {sigla: {type: "STRING"}, da: {type: "STRING"}, a: {type: "STRING"}}, required: ["sigla", "da", "a"], propertyOrdering: ["sigla", "da", "a"]}}
-    }, required: ["y", "nome", "cognome", "da", "a", "rep", "celle"], propertyOrdering: ["y", "nome", "cognome", "rep", "da", "a", "celle"]}}
-  }, required: ["data", "righe"], propertyOrdering: ["data", "righe"]}},
-  dubbi: {type: "ARRAY", items: {type: "STRING"}}
-}, required: ["giorni", "dubbi"], propertyOrdering: ["giorni", "dubbi"]};
-function buildPrompt(n, desc, names){
-  return `Sei un trascrittore accurato. Le immagini sono la foto di un foglio orari del personale di un negozio MediaWorld (Italia).
-Di solito è un FOGLIO GIORNALIERO (titolo tipo "ORARI ARESE"; in alto a destra la data, es. "Giorno: gio 29 ottobre 2026"): una tabella con UNA RIGA PER PERSONA. Colonne da sinistra: Nome, Cognome, Da, A, Da, A, REP (reparto), poi una GRIGLIA A MEZZ'ORE (intestazioni tipo "09:00 09:30", "09:30 10:00"…). Le celle della griglia sono colorate e contengono la sigla del reparto in cui la persona lavora in quella mezz'ora (TLC, HE, TV, PE, PC, GE, CS, NAS, REGIA…); "R" vuol dire riposo.
-A volte il foglio copre PIÙ GIORNI (settimana o mese): applica le stesse regole giorno per giorno; se c'è solo il numero del giorno prendi mese e anno dal titolo.
-${n > 1 ? `Ti mando ${n} immagini dello STESSO foglio: la 1ª è il foglio intero; ${desc}. Leggi i dettagli dalle strisce ingrandite e usa la 1ª per la data e per la posizione "y". Ogni persona va scritta UNA sola volta anche se compare in due strisce.` : ""}
-
-COMPITO: il foglio ha tutto il negozio, ma a me servono SOLO queste righe (le altre ignorale del tutto, non scriverle):
-1) le righe che hanno almeno una cella TLC o HE nella griglia;
-${names && names.length ? `2) le righe di queste persone, in qualunque reparto siano oggi (anche se di riposo): ${names.join("; ")}.` : ""}
-La colonna REP non serve: il reparto del giorno lo dicono SOLO le sigle nelle celle colorate.
-Scorri tutta la tabella dall'alto in basso per non perderne nessuna: di solito sono tra 5 e 15 righe.
-Rispondi solo con il JSON richiesto:
-- giorni: un elemento per ogni giorno del foglio, con "data" in formato AAAA-MM-GG (null se non leggibile) e "righe".
-- per ogni riga: y = centro della riga nella 1ª immagine in percentuale dell'altezza (0 = bordo alto, 100 = bordo basso); nome e cognome come scritti; da e a = le colonne Da e A in ordine (prima e seconda fascia), orari "HH:MM"; se c'è "R" (riposo) lascia le liste vuote; rep = la colonna REP (se è spezzata su più righe ricomponila: "TL" + "C" = "TLC").
-- celle: i tratti di celle colorate CONSECUTIVE con la STESSA sigla, come {sigla, da: ora di inizio della prima cella, a: ora di fine dell'ultima cella}. La sigla è il TESTO scritto dentro le celle di QUELLA riga (leggilo lettera per lettera dalla striscia ingrandita): non copiarla dalla colonna REP e non dedurla dal colore o dalle righe vicine. Chi ha REP = TLC può avere celle TV, PE, HE… e viceversa. Non mettere le celle "R". Se la sigla cambia a metà turno sono due tratti (es. TLC dalle 09:00 alle 13:00 e poi TV dalle 13:00 alle 17:00). Una cella vuota in mezzo è la pausa: chiude il tratto.
-- dubbi: frasi brevi tipo "Mario: seconda fascia poco leggibile". Lista vuota se tutto è chiaro.
-REGOLE PER NON SBAGLIARE
-- La foto può essere storta o prospettica: segui ogni riga dal nome fino alla fine della griglia senza saltare su quella sopra o sotto; usa le linee della tabella come guida.
-- L'ora di una cella si legge dall'intestazione della SUA COLONNA, non a occhio. La 1ª ora del tratto è quella di inizio della prima cella colorata, l'ultima è la fine dell'ultima cella colorata.
-- Di solito i tratti di celle coincidono con le colonne Da/A della stessa riga: se non coincidono ricontrolla quella riga prima di scrivere.
-- Orari sempre "HH:MM" su 24 ore. Non inventare: se un valore non si legge metti la lettura migliore e scrivilo nei dubbi.`;
-}
-/* chiude un JSON troncato (risposta interrotta) per salvare le righe già lette */
 function salvageJSON(t){
   t = String(t || "").replace(/^```[a-z]*\s*/i, "").replace(/```\s*$/, "").trim();
   try { return JSON.parse(t); } catch {}
@@ -2485,7 +2501,7 @@ function parseClaude(t){
   out.days = out.days.filter(d => d.rows.length);
   return out;
 }
-/* risposta di Gemini -> stessa forma usata dal resto della lettura */
+/* lettura incollata in JSON -> stessa forma usata dal resto della lettura */
 function toReadOut(j){
   const out = {days: [], dubbi: []};
   if (!j || typeof j !== "object") return out;
@@ -2495,187 +2511,6 @@ function toReadOut(j){
     ...r, celle: (Array.isArray(r.celle) ? r.celle : []).map(c => Array.isArray(c) ? c : c && [c.sigla, c.da, c.a]).filter(Boolean)}))}));
   return out;
 }
-const sleep = (ms, signal) => new Promise((res, rej) => { const t = setTimeout(res, ms); signal && signal.addEventListener("abort", () => { clearTimeout(t); rej({code: "cancelled"}); }, {once: true}); });
-function geminiRetryDelay(err){
-  const d = ((err && err.error && err.error.details) || []).find(x => String(x["@type"] || "").includes("RetryInfo"));
-  const s = d && parseFloat(String(d.retryDelay || "")); return Number.isFinite(s) ? Math.ceil(s) : 0;
-}
-/* Una richiesta per foto, in streaming: così vedo le righe arrivare e mi accorgo subito se Gemini si blocca.
-   Se un modello è al limite o non risponde passo al successivo; in tutto mai più di 4 minuti per foto. */
-const isNoFree = all => /limit: ?0\b|"quota_?value"\s*:\s*"?0"?|free_tier[^"]*"[^}]*"limit"\s*:\s*"?0/i.test(all);
-const thinkFor = m => /lite/.test(m) ? null : /gemini-2\.5/.test(m) ? {thinkingBudget: 1024} : {thinkingLevel: "low"};
-async function readGem(res, ctl, onText, idleMs){
-  const out = {text: "", fin: "", block: false, cut: false};
-  const take = j => { for (const x of (Array.isArray(j) ? j : [j])){ if (!x) continue;
-    if (x.promptFeedback && x.promptFeedback.blockReason) out.block = true;
-    const c = x.candidates && x.candidates[0]; if (!c) continue;
-    if (c.finishReason) out.fin = c.finishReason;
-    for (const p of ((c.content && c.content.parts) || [])) if (p.text && !p.thought) out.text += p.text; } };
-  if (!res.body || !res.body.getReader){ try { take(await res.json()); } catch { out.cut = true; } return out; }
-  const rd = res.body.getReader(), dec = new TextDecoder(); let buf = "", raw = "", sse = null, idle;
-  try {
-    for (;;){
-      clearTimeout(idle); idle = setTimeout(() => ctl.abort(), idleMs);
-      const {done, value} = await rd.read(); if (done) break;
-      const chunk = dec.decode(value, {stream: true});
-      if (sse === null){ const t = (buf + chunk).trimStart(); if (t) sse = !/^[\[{]/.test(t); }
-      if (sse === false){ raw += chunk; continue; }
-      buf += chunk; let i;
-      while ((i = buf.indexOf("\n")) >= 0){
-        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
-        if (line.startsWith("data:")){ try { take(JSON.parse(line.slice(5))); onText && onText(out.text); } catch {} }
-      }
-    }
-  } catch { out.cut = true; } finally { clearTimeout(idle); }
-  if (sse === false){ try { take(JSON.parse(raw)); } catch { out.cut = true; } }
-  else if (buf.trim().startsWith("data:")){ try { take(JSON.parse(buf.trim().slice(5))); } catch {} }
-  return out;
-}
-async function gemini(prompt, b64s, {signal, onWait, onText, onModel, budgetMs = 240000} = {}){
-  if (!AI.key) throw {code: "no_key"};
-  const errs = [], tEnd = Date.now() + budgetMs, left = () => tEnd - Date.now();
-  out: for (let round = 0; round < 2; round++){
-    const limited = [], models = modelsToTry();
-    if (!models.length) break;
-    for (const model of models){
-      if (left() < 20000){ errs.push({code: "slow", model}); break out; }
-      let mode = 0;   // 0 = schema + alta risoluzione + ragionamento breve, 1 = solo schema, 2 = solo JSON
-      onModel && onModel(model);
-      for (let attempt = 0; attempt < 2; attempt++){
-        const gen = {temperature: 0, maxOutputTokens: 16384, responseMimeType: "application/json"};
-        if (mode < 2) gen.responseSchema = READ_SCHEMA;
-        if (mode === 0){ gen.mediaResolution = "MEDIA_RESOLUTION_HIGH"; const th = thinkFor(model); if (th) gen.thinkingConfig = th; }
-        const body = {contents: [{role: "user", parts: [...b64s.map(d => ({inline_data: {mime_type: "image/jpeg", data: d}})), {text: prompt}]}], generationConfig: gen};
-        const ctl = new AbortController(); let timedOut = false;
-        const kill = ms => setTimeout(() => { timedOut = true; ctl.abort(); }, Math.max(1000, Math.min(ms, left())));
-        let tm = kill(100000);   // invio delle foto + prima risposta
-        const onAbort = () => ctl.abort(); signal && signal.addEventListener("abort", onAbort, {once: true});
-        const done = () => { clearTimeout(tm); signal && signal.removeEventListener("abort", onAbort); };
-        let res;
-        try {
-          res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,
-            {method: "POST", headers: {"Content-Type": "application/json", "x-goog-api-key": AI.key}, body: JSON.stringify(body), signal: ctl.signal});
-        } catch (e) {
-          done();
-          if (signal && signal.aborted) throw {code: "cancelled"};
-          if (timedOut){ errs.push({code: "slow", model}); break; }
-          errs.push({code: "network", model}); if (attempt < 1) continue; break;
-        }
-        if (res.ok){
-          clearTimeout(tm); tm = kill(150000);   // tutta la risposta
-          const r = await readGem(res, ctl, onText, 75000); done();
-          if (signal && signal.aborted) throw {code: "cancelled"};
-          if (r.block || /SAFETY|PROHIBITED|RECITATION/.test(r.fin)) throw {code: "refused"};
-          if (!r.text || (r.cut && !/"cognome"/.test(r.text))){ errs.push({code: r.cut ? "slow" : "empty", model}); break; }
-          try { localStorage.setItem("gem-ok", model); } catch {}
-          return {text: r.text, truncated: r.cut || r.fin === "MAX_TOKENS", model};
-        }
-        done();
-        const err = await res.json().catch(() => ({}));
-        const e0 = Array.isArray(err) ? (err[0] || {}) : err;
-        const msg = String((e0.error && e0.error.message) || ""), all = msg + " " + JSON.stringify(err);
-        if (res.status === 400 && mode < 2 && /thinking|media|resolution|schema|unknown name|invalid json|not supported|property|cannot find field/i.test(msg)){ mode++; attempt--; continue; }
-        if (res.status === 400 && /api key/i.test(msg)) throw {code: "bad_key"};
-        if (res.status === 401 || res.status === 403) throw {code: /referer|referrer|blocked|restrict/i.test(msg) ? "forbidden" : "bad_key"};
-        if (res.status === 404){ GEM_DEAD[model] = 1; errs.push({code: "model", model}); break; }
-        if (res.status === 429){
-          if (isNoFree(all)){ GEM_DEAD[model] = 1; errs.push({code: "nofree", model, message: msg}); break; }
-          if (/per ?day|daily|PerDay/i.test(all)){ GEM_DEAD[model] = 1; errs.push({code: "daily", model, message: msg}); break; }
-          errs.push({code: "rate", model, message: msg}); limited.push(geminiRetryDelay(e0) || 20); break;
-        }
-        if (res.status >= 500){ errs.push({code: "busy", model, message: msg}); break; }
-        throw {code: "http", message: msg, model};
-      }
-    }
-    if (!limited.length || round) break;
-    const wait = Math.min(45, Math.max(5, Math.min(...limited)));
-    if (left() < (wait + 30) * 1000) break;
-    onWait && onWait(wait); await sleep(wait * 1000, signal); onWait && onWait(0);
-  }
-  for (const c of ["slow", "rate", "busy", "network", "empty", "daily", "nofree", "model"]){ const e = [...errs].reverse().find(x => x.code === c); if (e) throw e; }
-  throw {code: "model"};
-}
-const READ_ERR = {
-  no_key: "manca la chiave di Gemini (Impostazioni › Lettura delle foto)",
-  bad_key: "la chiave di Gemini non è valida: controllala in Impostazioni",
-  forbidden: "la chiave di Gemini non è autorizzata per questo sito: controlla le restrizioni della chiave",
-  daily: "il limite gratuito giornaliero di Gemini è finito: riprova domani",
-  rate: "Gemini è al limite gratuito al minuto: riprova tra qualche minuto",
-  busy: "Gemini non risponde in questo momento: riprova più tardi",
-  slow: "Gemini ci ha messo troppo e mi sono fermato: riprova (se capita ancora, controlla la connessione)",
-  model: "nessun modello di Gemini disponibile per questa chiave",
-  nofree: "la chiave non ha uso gratuito per i modelli provati (su Google AI Studio controlla piano e limiti della chiave)",
-  network: "nessuna risposta da Gemini: controlla la connessione",
-  refused: "Gemini non ha voluto leggere la foto: rifalla solo sul foglio orari",
-  empty: "Gemini ha risposto vuoto: riprova",
-  no_rows: "non ho riconosciuto la tabella degli orari"
-};
-const STOP_CODES = ["no_key", "bad_key", "forbidden", "daily", "model", "nofree"];
-function failReason(e){
-  if (e && e.message === "heic") return "foto HEIC dell'iPhone che non sono riuscito a convertire (riprova, oppure caricala come JPG)";
-  if (e && e.message === "decode") return "formato non leggibile";
-  if (e && READ_ERR[e.code]) return READ_ERR[e.code] + (e.model && /rate|daily|nofree|busy|slow/.test(e.code) ? ` [${e.model}${e.message ? ": " + e.message.replace(/\s+/g, " ").slice(0, 160) : ""}]` : "");
-  if (e && e.code === "http") return "errore di Gemini" + (e.message ? ` (${e.message.slice(0, 120)})` : "");
-  return "errore di connessione";
-}
-
-async function readPhotos(){
-  U.step = "reading"; U.err = ""; U.groups = []; U.doubts = []; U.wait = 0;
-  U.ctl = new AbortController();
-  const signal = U.ctl.signal, results = [], fails = [], total = U.files.length;
-  let stop = false;
-  U.files.forEach(f => f.status = "");
-  const t0 = Date.now();
-  const upd = (cur) => {
-    const sec = Math.round((Date.now() - t0) / 1000);
-    const f = U.files[cur - 1], rows = f && f.rows ? ` · ${f.rows} ${f.rows === 1 ? "riga letta" : "righe lette"}` : "";
-    U.progress = U.wait ? `Gemini chiede una pausa (limite gratuito): riprendo tra ${U.wait} secondi…`
-      : `${total > 1 ? `Leggo la foto ${cur} di ${total}` : "Leggo il foglio"}… ${sec} s${rows}`;
-    const el = $("#upProg"); if (el) el.textContent = U.progress; else renderUpload();
-  };
-  let cur = 1; renderUpload(); upd(cur);
-  const tick = setInterval(() => upd(cur), 1000);
-  /* lo schermo resta acceso durante la lettura: se il telefono va in blocco la richiesta si ferma */
-  let wl = null; try { if (navigator.wakeLock) wl = await navigator.wakeLock.request("screen"); } catch {}
-  const names = [...new Set(S.staff.map(x => String(x.full || x.name || "").trim()).filter(Boolean))].slice(0, 40);
-  try {
-    for (let i = 0; i < total && !stop && !signal.aborted; i++){
-      cur = i + 1; const f = U.files[i]; f.status = "run"; renderUpload(); upd(cur);
-      try {
-        const {images, desc} = await prepareImages(f);
-        if (signal.aborted) throw {code: "cancelled"};
-        const b64s = await Promise.all(images.map(blobB64));
-        f.rows = 0;
-        const res = await gemini(buildPrompt(images.length, desc, names), b64s, {signal, onWait: w => { U.wait = w; upd(cur); },
-          onModel: () => { f.rows = 0; }, onText: t => { f.rows = (t.match(/"cognome"/g) || []).length; }});
-        const out = toReadOut(salvageJSON(res.text));
-        if (!out.days.some(d => d.rows.length)) throw {code: "no_rows"};
-        if (res.truncated) out.dubbi.push("la lettura si è interrotta prima della fine: controlla le ultime righe");
-        results.push({i, out}); f.status = "ok"; U.model = res.model;
-      } catch (e) {
-        if (e && e.code === "cancelled"){ f.status = ""; stop = true; break; }
-        fails.push({i, e}); f.status = "err";
-        if (e && STOP_CODES.includes(e.code)) stop = true;
-      }
-    }
-  } finally { clearInterval(tick); U.wait = 0; try { wl && wl.release(); } catch {} }
-  const stopped = signal.aborted;
-  if (!results.length){
-    const e = fails[0] && fails[0].e; U.step = "pick";
-    U.err = stopped ? "" : `Nessuna foto letta: ${failReason(e)}.`;
-    return renderUpload();
-  }
-  ingest(results);
-  try { await makeCrops(); } catch {}
-  if (fails.length){
-    const by = {}; fails.forEach(f => { const r = failReason(f.e); (by[r] = by[r] || []).push(f.i + 1); });
-    Object.entries(by).reverse().forEach(([r, ns]) => U.doubts.unshift(`Foto ${ns.sort((a, b) => a - b).join(", ")} non ${ns.length === 1 ? "letta" : "lette"}: ${r}. Se mancano giorni o persone, ricaricala.`));
-  }
-  const unread = U.files.filter(f => !f.status).length;
-  if (stopped && unread) U.doubts.unshift(`Lettura fermata: ${unread} ${unread === 1 ? "foto non è stata letta" : "foto non sono state lette"}.`);
-  U.step = "review"; renderUpload(); window.scrollTo(0, 0);
-}
-
 function fixTime(t){ const m = String(t||"").trim().match(/^(\d{1,2})(?:[:.,h]?(\d{2}))?$/); if (!m) return null; const h = +m[1], mi = +(m[2]||0); return h <= 24 && mi < 60 ? `${pad(h)}:${pad(mi)}` : null; }
 function validDate(s){ const m = String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})$/); return m && ds(new Date(+m[1], +m[2]-1, +m[3])) === s ? s : null; }
 const capitalize = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -2738,7 +2573,7 @@ function ingest(results){
   const groups = new Map(); let firstDate = null;
   results.forEach(r => r.out.days.forEach(d => { const v = validDate(d.data); if (v && !firstDate) firstDate = v; }));
   results.forEach(({i: fi, out}) => {
-    out.dubbi.forEach(x => U.doubts.push(results.length > 1 ? `Foto ${fi + 1} · ${x}` : x));
+    out.dubbi.forEach(x => U.doubts.push(results.length > 1 ? `${U.model === "PDF" ? "PDF" : "Foto"} ${fi + 1} · ${x}` : x));
     out.days.forEach(day => {
       const own = validDate(day.data), d = own || firstDate || todayStr();
       if (!groups.has(d)) groups.set(d, {date: d, detected: !!(own || firstDate), people: new Map(), excluded: new Map(), archive: new Map(), abs: new Map()});
@@ -2867,9 +2702,9 @@ function personHtml(p, gi){
 }
 function reviewHtml(){
   const total = U.groups.reduce((n, g) => n + g.people.length, 0), arch = U.groups.reduce((n, g) => n + (g.archive || []).length, 0);
-  const doubts = U.doubts.length ? `<div class="doubts"><b>Da controllare sul foglio</b><ul>${U.doubts.map(d => `<li>${esc(d)}</li>`).join("")}</ul></div>` : "";
-  let h = `<section class="step"><div class="step-h"><b>2</b><h2>Controlla i turni letti</h2></div>${U.model ? `<p class="up-model">Letto ${U.model === "Claude" ? "da" : "con"} ${esc(U.model)}${/lite/.test(U.model) ? " (modello ridotto: controlla bene reparti e orari)" : ""}</p>` : ""}`;
-  if (!total && !arch) return h + `<div class="doubts"><b>Non ho trovato nessuno da salvare.</b>${U.doubts.length ? `<ul>${U.doubts.map(d => `<li>${esc(d)}</li>`).join("")}</ul>` : ""}Rifai le foto più dritte, con nomi e griglia oraria ben leggibili.</div><button class="btn" data-act="up-reset">Ricomincia</button></section>`;
+  const doubts = U.doubts.length ? `<div class="doubts"><b>${U.model === "PDF" ? "Da sapere" : "Da controllare sul foglio"}</b><ul>${U.doubts.map(d => `<li>${esc(d)}</li>`).join("")}</ul></div>` : "";
+  let h = `<section class="step"><div class="step-h"><b>2</b><h2>Controlla i turni letti</h2></div>${U.model ? `<p class="up-model">${U.model === "PDF" ? `Letto dal PDF ${esc(U.src || "")}` : `Letto da ${esc(U.model)}`}</p>` : ""}`;
+  if (!total && !arch) return h + `<div class="doubts"><b>Non ho trovato nessuno da salvare.</b>${U.doubts.length ? `<ul>${U.doubts.map(d => `<li>${esc(d)}</li>`).join("")}</ul>` : ""}${U.model === "PDF" ? "Controlla di aver esportato la settimana giusta." : "Controlla che la lettura incollata sia completa."}</div><button class="btn" data-act="up-reset">Ricomincia</button></section>`;
   const many = U.groups.length > 1;
   if (!total) h += `<div class="found">${arch === 1 ? "Questo collega non è in elenco: il suo turno viene messo" : `Nessuno di questi colleghi è in elenco: i loro turni (${arch}) vengono messi`} da parte. ${arch === 1 ? "Quando lo aggiungi in Balordi lo prende da solo; se è già in elenco" : "Quando li aggiungi in Balordi li prendono da soli; se sono già in elenco"}, controlla che nome e cognome siano scritti uguali al foglio.</div>${doubts}`;
   else h += `<div class="found">${many ? `Ho letto ${total} turni su ${U.groups.length} giorni` : `Da salvare: ${total} ${total === 1 ? "persona" : "persone"}`}. Correggi l'orario se serve: scrivi tipo <span class="num">9-13, 13:30-16</span> oppure <b>Riposo</b>.</div>${doubts}`;
@@ -2877,8 +2712,8 @@ function reviewHtml(){
   U.groups.forEach((g, gi) => {
     const tl = g.people.filter(p => p.dept === "tel").length, he = g.people.filter(p => p.dept === "srv").length, al = g.people.length - tl - he;
     h += `<details class="dgroup" data-gopen="${gi}" ${g.open ? "open" : ""}><summary><span class="dg-t">${esc(capitalize(dateLong(g.date)))}</span><span class="dg-m">${tl} in TLC · ${he} in HE${al ? ` · ${al} in altri reparti` : ""}${g.archive && g.archive.length ? ` · ${g.archive.length} messi da parte` : ""}${g.people.some(p => p.flags.length) ? ` · <b class="warnline">${g.people.filter(p => p.flags.length).length} da controllare</b>` : ""}${g.detected ? "" : ` · <b class="warnline">data da controllare</b>`}</span></summary>
-      <div class="dg-body"><div class="fld dg-date"><label for="gd-${gi}">Giorno del foglio</label><input type="date" id="gd-${gi}" data-gdate="${gi}" value="${g.date}"></div>
-      <p class="${g.detected ? "okline" : "warnline"}">${g.detected ? `Data letta dal foglio: <b>${esc(dateLong(g.date).toLowerCase())}</b>` : "Non ho trovato la data sul foglio: controllala qui sopra."}</p>
+      <div class="dg-body"><div class="fld dg-date"><label for="gd-${gi}">${U.model === "PDF" ? "Giorno" : "Giorno del foglio"}</label><input type="date" id="gd-${gi}" data-gdate="${gi}" value="${g.date}"></div>
+      <p class="${g.detected ? "okline" : "warnline"}">${g.detected ? `Data letta ${U.model === "PDF" ? "dal PDF" : "dal foglio"}: <b>${esc(dateLong(g.date).toLowerCase())}</b>` : "Non ho trovato la data sul foglio: controllala qui sopra."}</p>
       <div class="plist">${g.people.map(p => personHtml(p, gi)).join("")}</div>
       ${g.excluded.length ? `<p class="excl"><b>Non salvati:</b> ${g.excluded.map(esc).join(", ")}</p>` : ""}
       ${(g.abs || []).filter(a => a.abs === "AVIS").length ? `<p class="excl"><b>AVIS (donazione, giornata pagata da ${hm(AVIS_MIN)}):</b> ${g.abs.filter(a => a.abs === "AVIS").map(a => esc(a.full)).join(", ")}</p>` : ""}
@@ -4223,14 +4058,6 @@ function renderSet(){
       <div class="row-act"><button class="btn" data-act="adm-banco">${banco ? "Cambia codice" : "Crea codice postazione"}</button>
       ${bancos.length ? `<button class="btn ghost" data-act="adm-banco-off" data-confirm="Sì, scollega">Scollega ${bancos.length === 1 ? "il PC collegato" : `i ${bancos.length} PC collegati`}</button>` : ""}</div>
     </section>
-    <section class="card"><h2>${ICO.key}Lettura delle foto</h2>
-      <p class="mut">La lettura dei fogli la fa Gemini di Google. La chiave è gratuita: creala su <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> con il tuo account Google e incollala qui. La vede solo il responsabile.</p>
-      <form id="fAi" class="ai-form" autocomplete="off">
-        <div class="pw-row"><input id="aiKey" type="${AD.showKey ? "text" : "password"}" value="${esc(AI.draft != null ? AI.draft : AI.key || "")}" placeholder="AIza…" spellcheck="false" aria-label="Chiave di Gemini"><button class="round" type="button" data-act="adm-showkey" aria-label="${AD.showKey ? "Nascondi" : "Mostra"} la chiave">${ICO.eye}</button></div>
-        <div class="row-act"><button class="btn primary" type="submit">Salva e prova</button></div>
-        ${AD.test ? `<p class="${AD.test.startsWith("ok") ? "okline" : "warnline"}">${esc(AD.test.replace(/^(ok|ko):/, ""))}</p>` : AI.key ? `<p class="okline">Chiave salvata${AI.model ? ` · modello ${esc(AI.model)}` : ""}.</p>` : ""}
-      </form>
-    </section>
     <section class="card"><h2>${ICO.dl}Backup</h2>
       <p class="mut">Scarica ogni tanto una copia di balordi, turni, appuntamenti e note. Con «Importa» carichi un backup (anche quello della vecchia agenda).</p>
       <div class="row-act"><button class="btn" data-act="adm-export">${ICO.dl}Scarica backup</button>
@@ -4333,7 +4160,6 @@ async function adminAct(act, el){
   }
   if (act === "adm-reload"){ AD.loadErr = false; stopAdmin(); loadAdminData(); renderSet(); return; }
     if (act === "adm-banco-off"){ if (!armed(el)) return; await S.db.batch((AD.members || []).filter(m => m.role === "banco").map(m => ({op: "delete", path: "members/" + m.id}))); toast("PC scollegati"); return renderSet(); }
-    if (act === "adm-showkey"){ AD.showKey = !AD.showKey; const k = $("#aiKey"); if (k){ AI.draft = k.value; } return renderSet(); }
     if (act === "adm-copylink"){ try { await navigator.clipboard.writeText(APP_URL); toast("Link copiato"); } catch { toast(APP_URL); } return; }
     if (act === "adm-export"){
       const out = {app: "turni-arese", version: 2, exportedAt: new Date().toISOString(), staff: {}, shifts: {}, appts: {}, notes: {}};
@@ -4343,37 +4169,6 @@ async function adminAct(act, el){
       return toast("Backup scaricato");
     }
   } catch (e) { writeErr(e); }
-}
-async function saveAiKey(){
-  const key = ($("#aiKey") || {}).value ? $("#aiKey").value.trim() : "";
-  if (!key){ AD.test = "ko:Incolla prima la chiave."; return renderSet(); }
-  AD.test = "ok:Provo la chiave…"; renderSet();
-  let models = [];
-  try {
-    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000", {headers: {"x-goog-api-key": key}});
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok){ AD.test = "ko:" + (r.status === 400 || r.status === 403 ? "Chiave non valida o non autorizzata per questo sito." : `Errore ${r.status}: riprova.`); return renderSet(); }
-    models = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent")).map(m => String(m.name).replace("models/", ""));
-  } catch { AD.test = "ko:Nessuna risposta da Google: controlla la connessione."; return renderSet(); }
-  /* provo con una domanda minuscola quali modelli rispondono davvero con questa chiave (gratis) */
-  const cands = [...GEM_MODELS.filter(m => models.includes(m)), ...models.filter(m => /flash/.test(m) && !/image|tts|audio|live|embed/.test(m) && !GEM_MODELS.includes(m))].slice(0, 6);
-  let model = "", note = "";
-  for (const m of cands){
-    AD.test = `ok:Provo il modello ${m}…`; renderSet();
-    try {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, {method: "POST", headers: {"Content-Type": "application/json", "x-goog-api-key": key},
-        body: JSON.stringify({contents: [{role: "user", parts: [{text: "Rispondi solo: ok"}]}], generationConfig: {maxOutputTokens: 200}})});
-      if (r.ok){ model = m; break; }
-      const e = await r.json().catch(() => ({})), all = String((e.error && e.error.message) || "") + JSON.stringify(e);
-      if (r.status === 429 && !isNoFree(all) && !/per ?day|daily|PerDay/i.test(all)){ model = model || m; note = " (adesso è al limite al minuto, tra poco va)"; break; }
-    } catch {}
-  }
-  if (model){ try { localStorage.setItem("gem-ok", model); } catch {} Object.keys(GEM_DEAD).forEach(k => delete GEM_DEAD[k]); }
-  try { await S.db.doc("config/ai").set({key, model, models: models.filter(m => /gemini/.test(m)).slice(0, 60), at: new Date().toISOString()}); }
-  catch (e) { return writeErr(e); }
-  AI.key = key; AI.model = model; AI.models = models;
-  AD.test = model ? `ok:La chiave funziona. Leggerò le foto con ${model}${note}.` : "ko:La chiave è valida ma nessun modello Flash risponde gratis adesso: riprova tra qualche minuto o controlla i limiti su Google AI Studio.";
-  renderSet();
 }
 async function importBackup(file){
   if (!isAdmin() || !needDb()) return;
@@ -4646,7 +4441,6 @@ function startData(){
   if (isAdmin()) loadAdminData();
   if (isAdmin()){ ensurePushKeys(); setTimeout(fixShortNames, 2500); } if (!isBanco()) pushCheck();
   if (S.canWrite) subscribeRange();
-  if (isAdmin()) S.db.doc("config/ai").onSnapshot(s => { const d = s.exists ? s.data() : {}; AI.key = d.key || ""; AI.model = d.model || ""; AI.models = d.models || null; if (ROUTE === "carica" && U.step === "pick") renderUpload(); }, () => {});
 }
 async function logout(){
   try { await BK.auth.signOut(); } catch {}
@@ -4683,7 +4477,7 @@ function renderTabbar(){
   if (!ok) return;
   const nm = msgUnread();
   const it = (to, ico, lbl) => `<button data-act="nav" data-to="${to}" ${ROUTE === to ? `aria-current="page"` : ""}${to === "msg" && nm ? ` aria-label="${lbl}, ${nm} da leggere"` : ""}><span class="tb-i">${ico}${to === "msg" && nm ? `<em class="mbadge">${nm > 9 ? "9+" : nm}</em>` : ""}</span>${lbl}</button>`;
-  const items = isAdmin() ? [it("me", ICO.me, "La mia area"), it("agenda", ICO.cal, "Agenda"), it("carica", ICON.cam, "Foto"), it("msg", ICO.msg, "Messaggi"), it("set", ICO.gear, "Impostazioni")]
+  const items = isAdmin() ? [it("me", ICO.me, "La mia area"), it("agenda", ICO.cal, "Agenda"), it("carica", ICON.pdf, "Carica"), it("msg", ICO.msg, "Messaggi"), it("set", ICO.gear, "Impostazioni")]
     : isBanco() ? [it("agenda", ICO.cal, "Agenda"), it("set", ICO.gear, "Impostazioni")]
     : [it("me", ICO.me, "La mia area"), it("msg", ICO.msg, "Messaggi"), it("set", ICO.gear, "Impostazioni")];
   tb.style.setProperty("--n", items.length); tb.classList.toggle("four", items.length > 3); tb.classList.toggle("five", items.length > 4);
@@ -4798,7 +4592,6 @@ document.addEventListener("click", async e => {
   if (act === "go-upload"){ if (S.canShift) location.hash = "carica"; return; }
   if (act === "go-agenda"){ location.hash = "agenda"; return; }
   if (act === "go-agenda-day"){ const d = U.lastDate; location.hash = "agenda"; if (d){ S.view = "day"; setSel(d); } return; }
-  if (act === "up-read") return readPhotos();
   if (act === "up-paste"){
     const t = ($("#upPaste") || {}).value || ""; U.paste = t;
     const out = parseClaude(t);
@@ -4834,12 +4627,10 @@ document.addEventListener("input", e => {
   if (e.target && e.target.id === "upPaste"){ U.paste = e.target.value; return; }
   const id = e.target.id, map = {lgName: "name", lgPw: "pw", lgPw2: "pw2", lgCode: "code"};
   if (map[id]) LG.v[map[id]] = e.target.value;
-  if (id === "aiKey") AI.draft = e.target.value;
 });
 document.addEventListener("submit", async e => {
   const id = e.target.id;
   if (id === "fLogin"){ e.preventDefault(); return submitLogin(); }
-  if (id === "fAi"){ e.preventDefault(); return saveAiKey(); }
   if (id === "fPw"){
     e.preventDefault();
     const a = $("#pwNew").value, b = $("#pwNew2").value, err = $("#pwErr");

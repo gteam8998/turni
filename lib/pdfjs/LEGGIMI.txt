@@ -1,0 +1,1 @@
+pdf.js 6.2.108 (build legacy) di Mozilla, licenza Apache 2.0: serve all'app per leggere il PDF «Sintesi settimana» degli orari.
