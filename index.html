@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Turni Arese</title>
-<!-- versione 2026.12.05-91 -->
+<!-- versione 2026.12.05-92 -->
 <meta name="description" content="Turni e agenda del reparto Telefonia &amp; Service, MediaWorld Arese">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)">
@@ -864,7 +864,7 @@ html,body{background:var(--bg);transition:background-color .2s}
 .daylist li.is-today .d{color:var(--now)}
 /* ---------- cambio turno ---------- */
 .cx-wrap{position:relative;margin-bottom:30px}
-.me-hero.has-cx{padding-bottom:46px}
+.me-hero.has-cx{padding-bottom:40px;min-height:272px}
 .cx-fab{--cx:#7DD3FC;position:absolute;left:50%;bottom:-27px;transform:translateX(-50%);z-index:5;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;
   color:#E3F5FF;background:#123B6B;border:3px solid var(--cx);box-shadow:0 10px 22px -8px rgba(14,21,38,.6);-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.3,1.4,.5,1)}
 .cx-fab svg{width:26px;height:26px}
@@ -931,13 +931,16 @@ html,body{background:var(--bg);transition:background-color .2s}
 .cx-c small{font-weight:700;color:var(--ink-3);margin-left:4px}
 .cx-c.on small{color:inherit;opacity:.8}
 .cx-nota{height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:0 14px;font:inherit;font-size:16px;width:100%}
-.cx-row2{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:end}
-.cx-row2 label{display:grid;gap:6px}
-.cx-row2>div{display:grid;gap:6px}
-.cx-row2 .cx-chips{gap:6px}.cx-row2 .cx-c{padding:7px 10px;font-size:14px}
+.cx-af{display:grid;gap:8px}
+.cx-af .cx-lbl+.cx-chips{margin-top:-2px}
+.cx-af .cx-lbl:not(:first-child){margin-top:6px}
+.cx-in.cx-at{width:150px}
+.cx-durs{gap:6px}.cx-durs .cx-c{padding:7px 12px;font-size:14.5px}
 .cx-rows{display:grid;gap:8px}
 .cx-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) 36px;gap:8px;align-items:center}
-.cx-in{height:48px;width:100%;min-width:0;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);padding:0 12px;font:700 17px var(--f-head);color:var(--ink)}
+.cx-in{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;height:48px;line-height:44px;width:100%;min-width:0;max-width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);padding:0 12px;font:700 17px var(--f-head);color:var(--ink);text-align:left}
+.cx-in::-webkit-date-and-time-value{text-align:left;margin:0}
+.cx-in::-webkit-calendar-picker-indicator{opacity:.55}
 .cx-in:focus{outline:none;border-color:var(--tel);background:var(--bg)}
 .cx-del{width:36px;height:36px;border-radius:50%;border:0;background:var(--surface);color:var(--ink-3);display:grid;place-items:center;cursor:pointer}
 .cx-del svg{width:16px;height:16px}
@@ -1684,7 +1687,7 @@ function qrSvg(text, color = "#0B1220", bg = "#FFFFFF") {
 if (typeof module !== "undefined") module.exports = { QRGEN, qrSvg };
 
 </script>
-<script src="firebase-config.js?v=2026.12.05-91"></script>
+<script src="firebase-config.js?v=2026.12.05-92"></script>
 <script>
 (() => {
 "use strict";
@@ -4012,8 +4015,9 @@ function cxSwapHtml(){
 function cxApptHtml(){
   const id = meId(), mine = sorted(myRows(CX.d, id)), at = CX.at ? toMin(CX.at) : null, z = at == null ? null : at + CX.dur;
   const free = bl => bl.every(b => toMin(b.e) <= at || toMin(b.s) >= z);
-  const a0 = 8 * 60, a1 = 22 * 60, x = m => Math.max(0, Math.min(100, (m - a0) / (a1 - a0) * 100));
-  const tl = `<div class="cx-tl"><span class="tr"></span>${mine.map(b => `<i style="left:${x(toMin(b.s))}%;width:${x(toMin(b.e)) - x(toMin(b.s))}%"></i>`).join("")}${at != null ? `<i class="ap" style="left:${x(at)}%;width:${Math.max(1.5, x(z) - x(at))}%"></i>` : ""}<span class="tk" style="left:0">8</span><span class="tk" style="left:50%">15</span><span class="tk" style="left:100%">22</span></div>`;
+  const a0 = Math.floor(Math.min(8 * 60, ...mine.map(b => toMin(b.s)), at == null ? 1e9 : at) / 60) * 60, a1 = Math.ceil(Math.max(22 * 60, ...mine.map(b => toMin(b.e)), z == null ? 0 : Math.min(z, 24 * 60)) / 60) * 60;
+  const x = m => Math.max(0, Math.min(100, (m - a0) / (a1 - a0) * 100)), mid = Math.round((a0 + a1) / 120);
+  const tl = `<div class="cx-tl"><span class="tr"></span>${mine.map(b => `<i style="left:${x(toMin(b.s))}%;width:${x(toMin(b.e)) - x(toMin(b.s))}%"></i>`).join("")}${at != null ? `<i class="ap" style="left:${Math.min(x(at), 98.5)}%;width:${Math.max(1.5, x(z) - x(at))}%"></i>` : ""}<span class="tk" style="left:0">${a0 / 60}</span><span class="tk" style="left:${(mid * 60 - a0) / (a1 - a0) * 100}%">${mid}</span><span class="tk" style="left:100%">${a1 / 60}</span></div>`;
   let list = "";
   if (at != null){
     if (free(mine)) list = `<p class="cx-empty ok">Con il tuo turno sei già libera/o a quell'ora: non serve cambiare 🙂</p>`;
@@ -4026,8 +4030,8 @@ function cxApptHtml(){
     }
   }
   return `${cxHead("Ho un appuntamento", true)}<div class="sbody">
-    <div class="cx-row2"><label><span class="cx-lbl">Alle</span><input type="time" id="cxAt" class="cx-in" step="300" value="${esc(CX.at)}"></label>
-      <div><span class="cx-lbl">Dura circa</span><div class="cx-chips">${[30, 60, 120, 240].map(m => `<button type="button" class="cx-c${CX.dur === m ? " on" : ""}" data-act="cx-dur" data-m="${m}">${m === 240 ? "½ giornata" : esc(cxDur(m))}</button>`).join("")}</div></div></div>
+    <div class="cx-af"><label class="cx-lbl" for="cxAt">A che ora</label><input type="time" id="cxAt" class="cx-in cx-at" step="300" value="${esc(CX.at)}">
+      <span class="cx-lbl">Dura circa</span><div class="cx-chips cx-durs">${[30, 60, 120, 240].map(m => `<button type="button" class="cx-c${CX.dur === m ? " on" : ""}" data-act="cx-dur" data-m="${m}">${m === 240 ? "½ giornata" : esc(cxDur(m))}</button>`).join("")}</div></div>
     <div class="cx-tlw"><span class="cx-lbl">Il tuo turno${at != null ? " e l'appuntamento" : ""}</span>${tl}</div>
     ${at == null ? `<p class="cx-note">Scrivi a che ora hai l'appuntamento.</p>` : list}
   </div>`;

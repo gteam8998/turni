@@ -1,6 +1,6 @@
 /* Service worker: tiene in memoria l'app per aprirla subito, anche con rete scarsa.
    I dati (Firebase) passano sempre da internet; il lettore dei PDF (lib/pdfjs) resta sul telefono dopo il primo uso. */
-const CACHE = "turni-2026.12.05-91";
+const CACHE = "turni-2026.12.05-92";
 const LIBS = "turni-libs-1";              // non cambia a ogni versione: le librerie restano
 const SHELL = ["./", "manifest.webmanifest", "icons/logo-192.png", "icons/logo-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
