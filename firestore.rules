@@ -8,7 +8,7 @@ rules_version = '2';
 // - i balordi leggono turni, nomi, foto profilo e appuntamenti; cambiano solo le proprie ore
 //   da contratto e la propria foto
 // - il responsabile scrive i turni; responsabile e PC del negozio scrivono appuntamenti e note
-// - solo il responsabile gestisce accessi, codici e chiave di Gemini
+// - solo il responsabile gestisce accessi e codici, e accetta i cambi turno
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -113,6 +113,15 @@ service cloud.firestore {
       allow write: if isAdmin() || (isMember() && myStaff() == id
         && request.resource.data.img is string && request.resource.data.img.size() < 400000);
       allow delete: if isAdmin() || (isMember() && myStaff() == id);
+    }
+
+    // cambi turno: il collega chiede (solo per sé), solo il responsabile accetta o rifiuta
+    match /cambi/{id} {
+      allow create: if isMember() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.staffId == myStaff() && request.resource.data.status == 'attesa';
+      allow read: if isAdmin() || (isMember() && resource.data.uid == request.auth.uid);
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || (isMember() && resource.data.uid == request.auth.uid && resource.data.status == 'attesa');
     }
 
     // turni: li leggono tutti, li scrive solo il responsabile (i PC del negozio no)

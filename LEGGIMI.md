@@ -99,3 +99,19 @@ Hai solo le foto dei fogli? Mandale a Claude con la skill «leggi-fogli-turni»,
 ## Per modificare l'app
 
 Il sorgente è `sorgente/src.html`. Lancia `python3 sorgente/build.py`: rigenera la cartella `dist` da caricare su GitHub. Cambia `VER` in `build.py` a ogni versione, così i telefoni scaricano quella nuova.
+
+## Cambi turno (in prova)
+
+Il bollino azzurro sotto la scheda del giorno (La mia area) apre il cambio turno: scambio facile con chi fa le stesse ore nello stesso reparto (Casse e Centro servizi, TV e PC, Piccolo e Grande elettrodomestico contano come lo stesso reparto), ricerca per appuntamento, oppure orari nuovi scritti a mano. La richiesta arriva al responsabile con una notifica e in cima a **Messaggi**: con **Accetta** i turni si aggiornano da soli e i colleghi ricevono la conferma.
+
+Serve questa regola in Firestore › Regole (è già nel file `firestore.rules`):
+
+```
+match /cambi/{id} {
+  allow create: if isMember() && request.resource.data.uid == request.auth.uid
+    && request.resource.data.staffId == myStaff() && request.resource.data.status == 'attesa';
+  allow read: if isAdmin() || (isMember() && resource.data.uid == request.auth.uid);
+  allow update: if isAdmin();
+  allow delete: if isAdmin() || (isMember() && resource.data.uid == request.auth.uid && resource.data.status == 'attesa');
+}
+```
