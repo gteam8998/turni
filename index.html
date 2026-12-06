@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Turni Arese</title>
-<!-- versione 2026.12.06-98 -->
+<!-- versione 2026.12.06-99 -->
 <meta name="description" content="Turni e agenda del reparto Telefonia &amp; Service, MediaWorld Arese">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)">
@@ -1776,7 +1776,7 @@ function qrSvg(text, color = "#0B1220", bg = "#FFFFFF") {
 if (typeof module !== "undefined") module.exports = { QRGEN, qrSvg };
 
 </script>
-<script src="firebase-config.js?v=2026.12.06-98"></script>
+<script src="firebase-config.js?v=2026.12.06-99"></script>
 <script>
 (() => {
 "use strict";
@@ -4144,10 +4144,10 @@ function cxHomeHtml(){
   return `${cxHead("Cambio turno")}<div class="sbody">
     <div class="cx-cur"><div><small>Il tuo turno</small><span class="cx-t">${cxTxt(mine)}</span></div><em>${mine.length ? hm(cxMins(mine)) : ""}</em></div>
     ${pend.map(c => `<div class="cx-pend"><b>Richiesta in attesa</b><span>${c.kind === "scambio" ? `Scambio con ${esc(cxFirst(c.withId))}: ` : ""}<span class="cx-t">${cxTxt(c.to)}</span></span><button class="cx-link" data-act="cx-withdraw" data-id="${esc(c.id)}" data-confirm="Sì, ritirala">Ritira la richiesta</button></div>`).join("")}
-    <div class="cx-opts">
+    ${pend.length ? `<p class="cx-note">Per chiedere un altro cambio per questo giorno, prima ritira la richiesta in attesa.</p>` : `<div class="cx-opts">
       ${mine.length ? opt("cx-swap", CX_IC.sw, "Scambio facile", "Con chi quel giorno fa le tue stesse ore: le ore di tutti e due restano uguali", easy.length ? `<span class="cx-bd">${easy.length === 1 ? "1 collega disponibile" : easy.length + " colleghi disponibili"}</span>` : `<span class="cx-bd no">Nessuno con le tue stesse ore</span>`, easy.length ? "hl" : "") : ""}
       ${opt("cx-own", CX_IC.pen, mine.length ? "Cambio i miei orari" : "Lavoro quel giorno", mine.length ? "Scrivi il nuovo orario. Hai un appuntamento? Ti mostro i turni possibili" : "Sei di riposo: scrivi l'orario in cui vieni")}
-    </div>
+    </div>`}
     ${(() => { if (mine.length) return ""; const dp = cxDept(CX.d, id); return dp.list.length ? `<span class="cx-lbl">Chi lavora in ${esc(cxGrpName(dp.k, [], id))} quel giorno</span>${cxDayTl(dp, null, true)}` : ""; })()}
     <p class="cx-note">Il cambio va prima concordato con il responsabile: parte una richiesta e diventa valido solo quando ${esc(M.boss || "il responsabile")} la accetta.</p></div>`;
 }
@@ -4238,6 +4238,8 @@ function cxOwnHtml(){
 }
 async function cxSend(){
   if (CX.busy || !needDb()) return;
+  /* una richiesta alla volta per lo stesso giorno: due in attesa si contraddirebbero */
+  if (cxMyPending().length) return toast("Hai già una richiesta in attesa per questo giorno: ritirala prima di farne un'altra");
   const id = meId(), st = staffById(id), mine = cxClean(myRows(CX.d, id));
   let doc;
   if (CX.step === "own"){
