@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Turni Arese</title>
-<!-- versione 2026.12.06-101 -->
+<!-- versione 2026.12.06-102 -->
 <meta name="description" content="Turni e agenda del reparto Telefonia &amp; Service, MediaWorld Arese">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)">
@@ -1776,7 +1776,7 @@ function qrSvg(text, color = "#0B1220", bg = "#FFFFFF") {
 if (typeof module !== "undefined") module.exports = { QRGEN, qrSvg };
 
 </script>
-<script src="firebase-config.js?v=2026.12.06-101"></script>
+<script src="firebase-config.js?v=2026.12.06-102"></script>
 <script>
 (() => {
 "use strict";
@@ -4000,7 +4000,7 @@ const heroToday = id => heroDay(id, todayStr());
 /* ---------- cambio turno: il collega chiede, solo il responsabile approva (da Messaggi) ----------
    Per ora lo vede solo il responsabile, per provarlo. I turni cambiano solo quando la richiesta viene accettata. */
 /* cambio turno: il responsabile e i colleghi in prova (codici interni dell'elenco colleghi) */
-const CX_PROVA = new Set(["dpl7ebDUmcMRaKJwBhdw", "RX2EXh4TQFQXFPS38KG5", "lVJIk4h14J8U1HzoqIcW"]);
+const CX_PROVA = new Set(["dpl7ebDUmcMRaKJwBhdw", "RX2EXh4TQFQXFPS38KG5", "lVJIk4h14J8U1HzoqIcW", "SULDNQPD6JySRL5PckAe"]);
 const NEWCX = () => isAdmin() || CX_PROVA.has(meId());
 const CX = {d: "", step: "home", sel: "", fin: false, mot: "", nota: "", at: "", dur: 60, own: null, ownTpl: null, busy: false, list: [], unsub: null, err: ""};
 const CX_GRP = {CASS: "CASSE", CS: "CASSE", TV: "TVPC", PC: "TVPC", PE: "ELETTRO", GE: "ELETTRO"};   // reparti che si coprono a vicenda
