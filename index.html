@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Turni Arese</title>
-<!-- versione 2026.12.06-100 -->
+<!-- versione 2026.12.06-101 -->
 <meta name="description" content="Turni e agenda del reparto Telefonia &amp; Service, MediaWorld Arese">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)">
@@ -1776,7 +1776,7 @@ function qrSvg(text, color = "#0B1220", bg = "#FFFFFF") {
 if (typeof module !== "undefined") module.exports = { QRGEN, qrSvg };
 
 </script>
-<script src="firebase-config.js?v=2026.12.06-100"></script>
+<script src="firebase-config.js?v=2026.12.06-101"></script>
 <script>
 (() => {
 "use strict";
@@ -3999,7 +3999,9 @@ const heroToday = id => heroDay(id, todayStr());
 
 /* ---------- cambio turno: il collega chiede, solo il responsabile approva (da Messaggi) ----------
    Per ora lo vede solo il responsabile, per provarlo. I turni cambiano solo quando la richiesta viene accettata. */
-const NEWCX = () => isAdmin();
+/* cambio turno: il responsabile e i colleghi in prova (codici interni dell'elenco colleghi) */
+const CX_PROVA = new Set(["dpl7ebDUmcMRaKJwBhdw", "RX2EXh4TQFQXFPS38KG5", "lVJIk4h14J8U1HzoqIcW"]);
+const NEWCX = () => isAdmin() || CX_PROVA.has(meId());
 const CX = {d: "", step: "home", sel: "", fin: false, mot: "", nota: "", at: "", dur: 60, own: null, ownTpl: null, busy: false, list: [], unsub: null, err: ""};
 const CX_GRP = {CASS: "CASSE", CS: "CASSE", TV: "TVPC", PC: "TVPC", PE: "ELETTRO", GE: "ELETTRO"};   // reparti che si coprono a vicenda
 const CX_PT = [26, 18, 30, 22, 28, 16, 32, 20, 26, 18, 30, 24].map((r, i) => `<i class="pt" style="--a:${i * 30}deg;--r:${r}px"></i>`).join("");
@@ -4159,11 +4161,11 @@ function cxSwapRows(c){
 }
 const cxMotChips = () => CX_MOT.map(m => `<button type="button" class="cx-c${CX.mot === m ? " on" : ""}" data-act="cx-mot" data-m="${esc(m)}">${esc(m)}</button>`).join("");
 function cxMotHtml(){
-  return `<span class="cx-lbl">Motivo</span>
+  return `<span class="cx-lbl">Motivo${isAdmin() ? " (facoltativo)" : ""}</span>
     <div class="cx-chips" id="cxMot">${cxMotChips()}</div>
     <input id="cxNota" class="cx-nota" maxlength="120" placeholder="Due parole in più (facoltativo)" value="${esc(CX.nota)}" autocomplete="off">`;
 }
-const cxGoBtn = t => `<button type="button" class="btn primary cx-go" data-act="cx-send"${CX.busy ? " disabled" : ""}>${CX.busy ? "Invio…" : esc(t)}</button>`;
+const cxGoBtn = t => `<button type="button" class="btn primary cx-go" data-act="cx-send"${CX.busy ? " disabled" : ""}>${CX.busy ? (isAdmin() ? "Aggiorno…" : "Invio…") : esc(t)}</button>`;
 function cxSwapPreview(sel){
   const id = meId(), mine = cxClean(myRows(CX.d, id));
   return {mine: true, staffId: id, from: mine, to: cxClean(sel.bl), withId: sel.sid, withFrom: cxClean(sel.bl), withTo: mine};
@@ -4172,12 +4174,12 @@ function cxSwapHtml(){
   const id = meId(), mine = sorted(myRows(CX.d, id)), easy = cxMates(CX.d, id).filter(x => !x.diff), sel = easy.find(x => x.sid === CX.sel);
   if (CX.fin && sel) return `${cxHead("Scambio con " + esc(cxFirst(sel.sid)), true)}<div class="sbody">
     <div class="cx-who">${cxAv(sel.sid)}<div><b>${esc(cxFirst(sel.sid))}</b><span class="cx-t">${cxTxt(sel.bl)}</span></div><span class="cx-ok">Stesse ore</span></div>
-    <span class="cx-lbl">Come diventa</span>${cxSwapRows(cxSwapPreview(sel))}${cxMotHtml()}${cxGoBtn("Chiedi lo scambio a " + (M.boss || "Gerti"))}</div>`;
+    <span class="cx-lbl">Come diventa</span>${cxSwapRows(cxSwapPreview(sel))}${cxMotHtml()}${cxGoBtn(isAdmin() ? "Scambia il turno" : "Chiedi lo scambio a " + (M.boss || "Gerti"))}</div>`;
   return `${cxHead("Scambio facile", true)}<div class="sbody">
     ${easy.length ? `<span class="cx-lbl">Fanno le tue stesse ore (${esc(hm(cxMins(mine)))})</span>
     <ul class="cx-pl">${easy.map(x => `<li><button type="button" class="cx-pp${x.sid === CX.sel ? " sel" : ""}" data-act="cx-pick" data-s="${esc(x.sid)}">${cxAv(x.sid)}<div><span class="nm">${esc(cxFirst(x.sid))}</span><span class="cx-t">${cxTxt(x.bl)}</span></div><span class="cx-ok">Stesse ore</span></button></li>`).join("")}</ul>`
     : cxSwapEmpty()}
-    ${sel ? `<span class="cx-lbl">Come diventa</span>${cxSwapRows(cxSwapPreview(sel))}${cxMotHtml()}${cxGoBtn("Chiedi lo scambio a " + (M.boss || "Gerti"))}` : easy.length ? `<p class="cx-note">Tocca il collega con cui vi siete accordati.</p>` : ""}
+    ${sel ? `<span class="cx-lbl">Come diventa</span>${cxSwapRows(cxSwapPreview(sel))}${cxMotHtml()}${cxGoBtn(isAdmin() ? "Scambia il turno" : "Chiedi lo scambio a " + (M.boss || "Gerti"))}` : easy.length ? `<p class="cx-note">Tocca il collega con cui vi siete accordati.</p>` : ""}
   </div>`;
 }
 /* nessuno scambio facile: la giornata del reparto per capire subito perché, e la strada per scrivere il proprio orario */
@@ -4235,7 +4237,7 @@ function cxOwnHtml(){
       <div class="cx-af"><span class="cx-lbl">A che ora</span>${cxTime("at", CX.at, 5)}
       <span class="cx-lbl">Dura circa</span><div class="cx-chips cx-durs">${[30, 60, 120, 240].map(m => `<button type="button" class="cx-c${CX.dur === m ? " on" : ""}" data-act="cx-dur" data-m="${m}">${m === 240 ? "½ giornata" : esc(cxDur(m))}</button>`).join("")}</div></div>
       <div id="cxAp">${cxApptRes()}</div></div>` : ""}
-    ${cxMotHtml()}${cxGoBtn("Chiedi il cambio a " + (M.boss || "Gerti"))}</div>`;
+    ${cxMotHtml()}${cxGoBtn(isAdmin() ? "Cambia il turno" : "Chiedi il cambio a " + (M.boss || "Gerti"))}</div>`;
 }
 async function cxSend(){
   if (CX.busy || !needDb()) return;
@@ -4252,9 +4254,10 @@ async function cxSend(){
     if (m.diff) return toast("Nello scambio le ore di tutti e due devono restare uguali");
     doc = {kind: "scambio", from: mine, to: cxClean(m.bl), withId: m.sid, withFrom: cxClean(m.bl), withTo: mine};
   }
-  if (!CX.mot) return toast("Scegli il motivo");
+  if (!CX.mot && !isAdmin()) return toast("Scegli il motivo");
   doc = {uid: SES.user.uid, staffId: id, name: st ? (st.full || st.name) : "", date: CX.d, ...doc, mot: CX.mot, nota: CX.nota.trim().slice(0, 120), ...(CX.at && CX.mot === "Appuntamento" ? {appt: CX.at} : {}), status: "attesa", at: new Date().toISOString()};
   CX.busy = true; cxRender();
+  if (isAdmin()) return cxSelf(doc);
   try { await S.db.collection("cambi").add(doc); }
   catch (e) { CX.busy = false; cxRender(); return toast(e && e.code === "permission-denied" ? "Manca la regola dei cambi turno su Firebase: guarda LEGGIMI, punto «Cambi turno»." : "Non riesco a inviare la richiesta: controlla la connessione"); }
   const nm = st ? firstName(st) : "Un collega", body = doc.kind === "scambio" ? `${nm} chiede di scambiare ${dateLong(CX.d)} con ${cxFirst(doc.withId)}` : `${nm} chiede di cambiare il turno di ${dateLong(CX.d)}: ${cxPlain(doc.to)}`;
@@ -4287,20 +4290,38 @@ function cxAdminHtml(){
   return `<section class="cx-sec">${pend.length ? `<h2>Cambi turno da approvare <em>${pend.length}</em></h2>${pend.map(card).join("")}` : ""}
     ${done.length ? `<h2 class="sm">Decisi di recente</h2>${done.map(card).join("")}` : ""}</section>`;
 }
+/* scrive i nuovi turni se quelli di quel giorno sono ancora come nella richiesta; false se nel frattempo sono cambiati */
+async function cxApply(c){
+  const snap = await S.db.doc("shifts/" + c.date).get(), v = snap.exists ? snap.data() : {}, rows = v.rows || {};
+  const same = (a, b) => cxPlain(sorted(a || [])) === cxPlain(sorted(b || []));
+  if (!same(rows[c.staffId], c.from) || (c.withId && !same(rows[c.withId], c.withFrom))) return false;
+  const ab = v.abs || {}, absPatch = {};
+  if (c.to.length && ab[c.staffId]) absPatch[c.staffId] = "";
+  if (c.withId && c.withTo.length && ab[c.withId]) absPatch[c.withId] = "";
+  await writeRows(c.date, {[c.staffId]: c.to, ...(c.withId ? {[c.withId]: c.withTo} : {})}, Object.keys(absPatch).length ? absPatch : null);
+  return true;
+}
+/* il responsabile cambia il proprio turno: niente richiesta, vale subito; resta nello storico e il collega dello scambio viene avvisato */
+async function cxSelf(doc){
+  try {
+    if (!(await cxApply(doc))){ CX.busy = false; cxRender(); return toast("Nel frattempo i turni di quel giorno sono cambiati: riprova"); }
+    /* le regole fanno nascere ogni richiesta «in attesa»: la salvo così e la chiudo subito come accettata */
+    const ref = await S.db.collection("cambi").add(doc), at = new Date().toISOString();
+    await S.db.doc("cambi/" + ref.id).update({status: "ok", decisoAt: at});
+    if (doc.withId){
+      const title = "Cambio turno", body = `${capitalize(dateLong(doc.date))}: ${cxFirst(doc.staffId)} ${cxPlain(doc.to)} · ${cxFirst(doc.withId)} ${cxPlain(doc.withTo)}`;
+      await S.db.doc("news/cx-" + ref.id).set({kind: "turni", title, body, at, by: meId() || "", to: [doc.withId]});
+      sendPushMsg(title, body, "./#me", "turni-cambio", [doc.withId]);
+    }
+  } catch (e) { CX.busy = false; cxRender(); return writeErr(e); }
+  CX.busy = false; cxClose(); toast(doc.withId ? `Fatto: scambio con ${cxFirst(doc.withId)}` : "Fatto: turno aggiornato");
+}
 async function cxDecide(id, ok, btn){
   const c = CX.list.find(x => x.id === id); if (!c || c.status !== "attesa" || !isAdmin() || !needDb()) return;
   if (btn) btn.disabled = true;
   try {
-    if (ok){
-      /* i turni di quel giorno non devono essere cambiati nel frattempo */
-      const snap = await S.db.doc("shifts/" + c.date).get(), v = snap.exists ? snap.data() : {}, rows = v.rows || {};
-      const same = (a, b) => cxPlain(sorted(a || [])) === cxPlain(sorted(b || []));
-      if (!same(rows[c.staffId], c.from) || (c.withId && !same(rows[c.withId], c.withFrom))){ if (btn) btn.disabled = false; return toast("Nel frattempo i turni di quel giorno sono cambiati: rifiuta e chiedi di rifare la richiesta"); }
-      const ab = v.abs || {}, absPatch = {};
-      if (c.to.length && ab[c.staffId]) absPatch[c.staffId] = "";
-      if (c.withId && c.withTo.length && ab[c.withId]) absPatch[c.withId] = "";
-      await writeRows(c.date, {[c.staffId]: c.to, ...(c.withId ? {[c.withId]: c.withTo} : {})}, Object.keys(absPatch).length ? absPatch : null);
-    }
+    /* i turni di quel giorno non devono essere cambiati nel frattempo */
+    if (ok && !(await cxApply(c))){ if (btn) btn.disabled = false; return toast("Nel frattempo i turni di quel giorno sono cambiati: rifiuta e chiedi di rifare la richiesta"); }
     const at = new Date().toISOString();
     await S.db.doc("cambi/" + id).update({status: ok ? "ok" : "no", decisoAt: at});
     const to = ok ? [c.staffId, c.withId].filter(Boolean) : [c.staffId], day = capitalize(dateLong(c.date));
