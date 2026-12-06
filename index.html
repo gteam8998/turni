@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Turni Arese</title>
-<!-- versione 2026.12.06-99 -->
+<!-- versione 2026.12.06-100 -->
 <meta name="description" content="Turni e agenda del reparto Telefonia &amp; Service, MediaWorld Arese">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)">
@@ -1776,7 +1776,7 @@ function qrSvg(text, color = "#0B1220", bg = "#FFFFFF") {
 if (typeof module !== "undefined") module.exports = { QRGEN, qrSvg };
 
 </script>
-<script src="firebase-config.js?v=2026.12.06-99"></script>
+<script src="firebase-config.js?v=2026.12.06-100"></script>
 <script>
 (() => {
 "use strict";
@@ -3979,11 +3979,12 @@ function heroDay(id, d){
   if (!bl.length){ const a = 8 * 60, z = 22 * 60, x = m => ((m - a) / (z - a) * 100).toFixed(2) + "%";
     line = `<div class="dayline off" aria-hidden="true"><span class="tr"></span>${isT && nm >= a && nm <= z ? `<span class="nw" style="left:calc(${x(nm)} - 1.5px)"></span>` : ""}<span class="tk" style="left:0">8</span><span class="tk" style="left:50%">15</span><span class="tk l" style="left:100%">22</span></div>`; }
   /* l'unica scheda per scorrere i giorni: frecce ai lati, al centro oggi o la data («Torna a oggi» è il tasto rosso in basso) */
-  const cxOn = NEWCX() && d >= t && id === meId(); if (NEWCX()) line = "";
+  /* il bollino del cambio turno solo nei giorni con i turni già caricati; lo spazio resta, così la scheda non cambia altezza */
+  const cxRoom = NEWCX() && d >= t && id === meId(), cxOn = cxRoom && (bl.length > 0 || known(d)); if (NEWCX()) line = "";
   const nl = NEWCX(), arr = `<button type="button" class="hn-arr l" data-act="me-dprev" aria-label="Giorno prima">${ICO.back}</button>
       <button type="button" class="hn-arr r flip" data-act="me-dnext" aria-label="Giorno dopo">${ICO.back}</button>`;
   const bigH = `<div class="hero-big${multi ? " multi" : ""}"${bl.length ? ` style="--w:${(Math.max(...bl.map(b => fmtR(b).length)) * .62 + 1.7).toFixed(2)}"` : ""}>${big}</div>`;
-  const sec = `<section class="hero me-hero ${dCls(dept)}${isT ? "" : " silver"}${nl ? " nl" : ""}${cxOn ? " has-cx" : ""}${P.anim ? " in-" + P.anim : ""}" aria-label="Il tuo turno di ${isT ? "oggi" : esc(dateLong(d))}">
+  const sec = `<section class="hero me-hero ${dCls(dept)}${isT ? "" : " silver"}${nl ? " nl" : ""}${cxRoom ? " has-cx" : ""}${P.anim ? " in-" + P.anim : ""}" aria-label="Il tuo turno di ${isT ? "oggi" : esc(dateLong(d))}">
       ${nl ? "" : arr}
       <div class="hero-top">
         <div class="hn-c" aria-live="polite">${isT ? `<span class="hk-l is-today">Oggi</span>` : `<small>${esc(relGap(d))}</small><b>${esc(capitalize(dateLong(d)))}</b>`}</div>
@@ -3992,7 +3993,7 @@ function heroDay(id, d){
       ${nl ? `<div class="hero-mid">${arr}${bigH}</div>` : bigH}
       <div class="hero-bot"><div class="hero-meta">${esc(meta)}</div>${line}</div>
     </section>`;
-  return cxOn ? `<div class="cx-wrap">${sec}<button type="button" class="cx-fab" data-act="cx-open" data-d="${d}" aria-label="Cambio turno" title="Cambio turno">${CX_IC.sw}${CX_PT}</button></div>` : sec;
+  return cxRoom ? `<div class="cx-wrap">${sec}${cxOn ? `<button type="button" class="cx-fab" data-act="cx-open" data-d="${d}" aria-label="Cambio turno" title="Cambio turno">${CX_IC.sw}${CX_PT}</button>` : ""}</div>` : sec;
 }
 const heroToday = id => heroDay(id, todayStr());
 
