@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Turni Arese</title>
-<!-- versione 2026.12.06-96 -->
+<!-- versione 2026.12.06-97 -->
 <meta name="description" content="Turni e agenda del reparto Telefonia &amp; Service, MediaWorld Arese">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)">
@@ -995,7 +995,7 @@ html,body{background:var(--bg);transition:background-color .2s}
 .cx-go2{display:inline-flex;align-items:center;gap:2px;font-weight:800;font-size:14px;color:var(--tel-ink);white-space:nowrap}
 .cx-go2 svg{width:16px;height:16px}
 .cx-pp.go .cx-t{color:var(--ink);font-size:16px}
-.cx-sum.neutro{background:var(--surface);color:var(--ink-2)}
+#cxSum:empty{display:none}
 /* apertura dal basso; lo sfondo resta fermo */
 html.cx-lock,html.cx-lock body{overflow:hidden;overscroll-behavior:none}
 .scrim.cx-on .sheet{overscroll-behavior:contain;animation:cxUp .42s cubic-bezier(.22,1,.36,1) both}
@@ -1758,7 +1758,7 @@ function qrSvg(text, color = "#0B1220", bg = "#FFFFFF") {
 if (typeof module !== "undefined") module.exports = { QRGEN, qrSvg };
 
 </script>
-<script src="firebase-config.js?v=2026.12.06-96"></script>
+<script src="firebase-config.js?v=2026.12.06-97"></script>
 <script>
 (() => {
 "use strict";
@@ -4080,7 +4080,7 @@ function cxOnChange(e){
   }
   const mt = key.match(/^o(\d+)([se])$/); if (!mt) return;
   const r = CX.own[+mt[1]]; if (r) r[mt[2]] = v;
-  const sm = $("#cxSum"); if (sm) sm.innerHTML = cxSumHtml();
+  const sm = $("#cxSum"); if (sm){ const h = cxSumHtml(); if (sm.innerHTML !== h) cxFlow(() => { sm.innerHTML = h; }); }
 }
 const cxHead = (t, back) => `<header>${back ? `<button class="cx-back" type="button" data-act="cx-back" aria-label="Indietro">${CX_IC.back}</button>` : ""}<h3>${t}</h3><button class="icon-btn cx-x" type="button" data-act="cx-close" aria-label="Chiudi">${ICON.close}</button></header>
   <div class="cx-sub">${esc(capitalize(dateLong(CX.d)))}${(() => { const id = meId(), mine = sorted(myRows(CX.d, id)); const k = mine.length ? cxMain(mine, id) : cxHomeKey(id); return k ? " · " + esc(cxGrpName(k, mine, id)) : ""; })()}</div>`;
@@ -4140,7 +4140,10 @@ function cxOwnErr(bl){
 }
 function cxSumHtml(){
   const mine = sorted(myRows(CX.d, meId())), bl = cxOwnBlocks(), er = cxOwnErr(bl);
-  if (er) return `<div class="cx-sum ${CX.own.every(r => !r.s && !r.e) || /^Completa/.test(er) ? "neutro" : "er"}"><b>${esc(er)}</b></div>`;
+  /* la barra compare solo quando hai scritto un orario completo e diverso dal tuo */
+  if (!bl.length || CX.own.some(r => !!r.s !== !!r.e)) return "";
+  if (er) return `<div class="cx-sum er"><b>${esc(er)}</b></div>`;
+  if (cxSame(bl, mine)) return "";
   const diff = cxMins(bl) - cxMins(mine);
   return `<div class="cx-sum"><div><b>Nuovo turno · ${esc(hm(cxMins(bl)))}</b><span class="cx-t">${cxTxt(bl)}</span></div>${diff ? `<span class="cx-plus${diff < 0 ? " meno" : ""}">${diff > 0 ? "+" + esc(cxDur(diff)) + " straordinario" : esc(cxDur(-diff)) + " in meno"}</span>` : `<span class="cx-plus pari">stesse ore</span>`}</div>`;
 }
