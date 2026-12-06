@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Turni Arese</title>
-<!-- versione 2026.12.06-94 -->
+<!-- versione 2026.12.06-95 -->
 <meta name="description" content="Turni e agenda del reparto Telefonia &amp; Service, MediaWorld Arese">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)">
@@ -864,7 +864,14 @@ html,body{background:var(--bg);transition:background-color .2s}
 .daylist li.is-today .d{color:var(--now)}
 /* ---------- cambio turno ---------- */
 .cx-wrap{position:relative;margin-bottom:30px}
-.me-hero.has-cx{padding-bottom:40px;min-height:272px}
+/* scheda del giorno (nuova): tutto centrato, stessa distanza sopra e sotto l'orario, frecce sempre all'altezza dell'orario */
+.me-hero.nl{grid-template-rows:auto auto auto;align-content:center;row-gap:18px;min-height:268px}
+.me-hero.nl .hero-top,.me-hero.nl .hero-bot{align-self:auto}
+.me-hero.nl .hero-mid{position:relative;justify-self:stretch;display:grid;min-width:0}
+.me-hero.nl .hero-mid>.hn-arr.l{left:-52px}.me-hero.nl .hero-mid>.hn-arr.r{right:-52px}
+.me-hero.nl.in-r>.hero-mid,.me-hero.nl.in-l>.hero-mid{animation:none}
+.me-hero.nl.in-r .hero-mid>.hero-big{animation:in-r .22s ease both}.me-hero.nl.in-l .hero-mid>.hero-big{animation:in-l .22s ease both}
+.me-hero.has-cx{padding-bottom:44px}
 .cx-fab{--cx:#7DD3FC;position:absolute;left:50%;bottom:-27px;transform:translateX(-50%);z-index:5;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;
   color:#E3F5FF;background:#123B6B;border:3px solid var(--cx);box-shadow:0 10px 22px -8px rgba(14,21,38,.6);-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.3,1.4,.5,1)}
 .cx-fab svg{width:26px;height:26px}
@@ -966,14 +973,14 @@ html,body{background:var(--bg);transition:background-color .2s}
 @keyframes cxPress{0%{transform:translateX(-50%) scale(1)}25%{transform:translateX(-50%) scale(.86)}100%{transform:translateX(-50%) scale(1)}}
 @keyframes cxBurst{0%{transform:scale(1);opacity:1}100%{transform:scale(1.75);opacity:0}}
 /* ogni tasto: si schiaccia e torna su con un piccolo rimbalzo; le frecce fanno un passetto */
-.cx-sh button,.cx-req .btn{transition:transform .3s cubic-bezier(.3,1.6,.5,1),background-color .15s,border-color .15s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
-.cx-sh button:active,.cx-req .btn:active{transform:scale(.95);transition-duration:.08s}
+.cx-sh button,.cx-req .btn{transition:transform .2s cubic-bezier(.3,1.6,.5,1),background-color .12s,border-color .12s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
+.cx-sh button:active,.cx-req .btn:active{transform:scale(.95);transition-duration:.06s}
 .cx-sh .cx-opt:active,.cx-sh .cx-pp:active,.cx-sh .cx-go:active{transform:scale(.975)}
-.cx-opt>svg,.cx-go2 svg,.cx-back svg{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.cx-opt>svg,.cx-go2 svg,.cx-back svg{transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
 .cx-opt:active>svg,.cx-pp:active .cx-go2 svg{transform:translateX(4px)}
 .cx-back:active svg{transform:translateX(-4px)}
 .cx-tap{position:fixed;z-index:80;pointer-events:none;overflow:hidden}
-.cx-tap i{position:absolute;border-radius:50%;background:currentColor;opacity:.2;transform:translate(-50%,-50%) scale(0);animation:cxRip .55s cubic-bezier(.2,.7,.3,1) forwards}
+.cx-tap i{position:absolute;border-radius:50%;background:currentColor;opacity:.22;transform:translate(-50%,-50%) scale(0);animation:cxRip .32s cubic-bezier(.2,.7,.3,1) forwards}
 @keyframes cxRip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){ .cx-fab.burst,.cx-fab.burst::after,.cx-tap i,.scrim.cx-on.cx-out,.scrim.cx-on.cx-out .sheet{animation:none} }
 /* pagina finale dello scambio e righe dei turni possibili */
@@ -988,10 +995,10 @@ html.cx-lock,html.cx-lock body{overflow:hidden;overscroll-behavior:none}
 .scrim.cx-on .sheet{overscroll-behavior:contain;animation:cxUp .42s cubic-bezier(.22,1,.36,1) both}
 .scrim.cx-on{animation:cxFade .3s ease both}
 .cx-st{display:contents}
-.cx-st.in>*{animation:cxStep .28s cubic-bezier(.22,1,.36,1) both}
+.cx-st.in>*{animation:cxStep .22s cubic-bezier(.22,1,.36,1) both}
 @keyframes cxUp{from{transform:translateY(calc(100% + 24px))}to{transform:none}}
 @keyframes cxFade{from{background-color:transparent}}
-@keyframes cxStep{from{opacity:.3;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes cxStep{from{opacity:.3;transform:translateX(12px)}to{opacity:1;transform:none}}
 @media (min-width:700px){ @keyframes cxUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}} }
 @media (prefers-reduced-motion:reduce){ .scrim.cx-on,.scrim.cx-on .sheet,.cx-st.in>*{animation:none} }
 .cx-rows{display:grid;gap:8px}
@@ -1745,7 +1752,7 @@ function qrSvg(text, color = "#0B1220", bg = "#FFFFFF") {
 if (typeof module !== "undefined") module.exports = { QRGEN, qrSvg };
 
 </script>
-<script src="firebase-config.js?v=2026.12.06-94"></script>
+<script src="firebase-config.js?v=2026.12.06-95"></script>
 <script>
 (() => {
 "use strict";
@@ -3949,14 +3956,16 @@ function heroDay(id, d){
     line = `<div class="dayline off" aria-hidden="true"><span class="tr"></span>${isT && nm >= a && nm <= z ? `<span class="nw" style="left:calc(${x(nm)} - 1.5px)"></span>` : ""}<span class="tk" style="left:0">8</span><span class="tk" style="left:50%">15</span><span class="tk l" style="left:100%">22</span></div>`; }
   /* l'unica scheda per scorrere i giorni: frecce ai lati, al centro oggi o la data («Torna a oggi» è il tasto rosso in basso) */
   const cxOn = NEWCX() && d >= t && id === meId(); if (NEWCX()) line = "";
-  const sec = `<section class="hero me-hero ${dCls(dept)}${isT ? "" : " silver"}${cxOn ? " has-cx" : ""}${P.anim ? " in-" + P.anim : ""}" aria-label="Il tuo turno di ${isT ? "oggi" : esc(dateLong(d))}">
-      <button type="button" class="hn-arr l" data-act="me-dprev" aria-label="Giorno prima">${ICO.back}</button>
-      <button type="button" class="hn-arr r flip" data-act="me-dnext" aria-label="Giorno dopo">${ICO.back}</button>
+  const nl = NEWCX(), arr = `<button type="button" class="hn-arr l" data-act="me-dprev" aria-label="Giorno prima">${ICO.back}</button>
+      <button type="button" class="hn-arr r flip" data-act="me-dnext" aria-label="Giorno dopo">${ICO.back}</button>`;
+  const bigH = `<div class="hero-big${multi ? " multi" : ""}"${bl.length ? ` style="--w:${(Math.max(...bl.map(b => fmtR(b).length)) * .62 + 1.7).toFixed(2)}"` : ""}>${big}</div>`;
+  const sec = `<section class="hero me-hero ${dCls(dept)}${isT ? "" : " silver"}${nl ? " nl" : ""}${cxOn ? " has-cx" : ""}${P.anim ? " in-" + P.anim : ""}" aria-label="Il tuo turno di ${isT ? "oggi" : esc(dateLong(d))}">
+      ${nl ? "" : arr}
       <div class="hero-top">
         <div class="hn-c" aria-live="polite">${isT ? `<span class="hk-l is-today">Oggi</span>` : `<small>${esc(relGap(d))}</small><b>${esc(capitalize(dateLong(d)))}</b>`}</div>
         ${isT && chip ? `<div class="hero-k"><span class="chip-st">${chip}</span></div>` : ""}
       </div>
-      <div class="hero-big${multi ? " multi" : ""}"${bl.length ? ` style="--w:${(Math.max(...bl.map(b => fmtR(b).length)) * .62 + 1.7).toFixed(2)}"` : ""}>${big}</div>
+      ${nl ? `<div class="hero-mid">${arr}${bigH}</div>` : bigH}
       <div class="hero-bot"><div class="hero-meta">${esc(meta)}</div>${line}</div>
     </section>`;
   return cxOn ? `<div class="cx-wrap">${sec}<button type="button" class="cx-fab" data-act="cx-open" data-d="${d}" aria-label="Cambio turno" title="Cambio turno">${CX_IC.sw}</button></div>` : sec;
@@ -4022,6 +4031,7 @@ function cxClose(){
 function cxRender(top){
   const html = CX.step === "swap" ? cxSwapHtml() : CX.step === "own" ? cxOwnHtml() : cxHomeHtml();
   const sh = $("#sheet"), host = !$("#scrim").hidden && sh && sh.querySelector(".cx-sh");
+  if (top) document.querySelectorAll(".cx-tap").forEach(x => x.remove());
   if (host){ const keep = top ? 0 : sh.scrollTop; cxFlow(() => { host.innerHTML = `<div class="cx-st${top ? " in" : ""}">${html}</div>`; sh.scrollTop = keep; }); return; }
   openSheet(`<div class="cx-sh"><div class="cx-st">${html}</div></div>`, el => {
     el.addEventListener("input", e => { if (e.target.id === "cxNota") CX.nota = e.target.value; });
@@ -4036,8 +4046,8 @@ function cxFlow(fn){
   sh.style.transition = "none"; sh.style.height = ""; fn();
   const b = sh.getBoundingClientRect().height; if (Math.abs(a - b) < 2) return;
   sh.style.height = a + "px"; sh.style.overflow = "hidden"; void sh.offsetHeight;
-  sh.style.transition = "height .36s cubic-bezier(.22,1,.36,1)"; sh.style.height = b + "px";
-  clearTimeout(cxFlow.t); cxFlow.t = setTimeout(() => { sh.style.height = ""; sh.style.transition = ""; sh.style.overflow = ""; }, 400);
+  sh.style.transition = "height .3s cubic-bezier(.22,1,.36,1)"; sh.style.height = b + "px";
+  clearTimeout(cxFlow.t); cxFlow.t = setTimeout(() => { sh.style.height = ""; sh.style.transition = ""; sh.style.overflow = ""; }, 340);
 }
 /* orari scelti con due menu (ore e minuti): niente rotella che si chiude da sola, e il valore resta centrato */
 function cxTime(key, v, step){
@@ -5000,7 +5010,7 @@ document.addEventListener("pointerdown", e => {
   const box = document.createElement("span"), o = document.createElement("i");
   box.className = "cx-tap"; box.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(b).borderRadius};color:${getComputedStyle(b).color}`;
   o.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px`;
-  box.appendChild(o); document.body.appendChild(box); o.addEventListener("animationend", () => box.remove()); setTimeout(() => box.remove(), 900);
+  box.appendChild(o); document.body.appendChild(box); o.addEventListener("animationend", () => box.remove()); setTimeout(() => box.remove(), 500);
   try { navigator.vibrate && navigator.vibrate(6); } catch {}
 }, {passive: true});
 /* al rilascio il tasto (anche quello nuovo, se la scheda si è ridisegnata) torna su con il rimbalzo */
