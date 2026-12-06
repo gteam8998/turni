@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Turni Arese</title>
-<!-- versione 2026.12.06-105 -->
+<!-- versione 2026.12.06-106 -->
 <meta name="description" content="Turni e agenda del reparto Telefonia &amp; Service, MediaWorld Arese">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)">
@@ -1407,6 +1407,9 @@ html.cx-lock,html.cx-lock body{overflow:hidden;overscroll-behavior:none}
 .to-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--hover)}
 .to-seg button{border:0;border-radius:10px;padding:10px 8px;background:none;color:var(--ink-2);font:700 15px var(--f-body);cursor:pointer}
 .to-seg button[aria-pressed="true"]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+/* con la bozza del cambio turno le scelte sono tre: stanno su una riga */
+.to-seg:has(>button:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}.to-seg:has(>button:nth-child(3)) button{font-size:13.5px;padding:10px 4px}
+.to-grp{margin:2px 2px 0;font-size:13.5px}
 .to-q{margin:0}
 .to-res{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .to-res:empty{display:none}
@@ -1814,7 +1817,7 @@ function qrSvg(text, color = "#0B1220", bg = "#FFFFFF") {
 if (typeof module !== "undefined") module.exports = { QRGEN, qrSvg };
 
 </script>
-<script src="firebase-config.js?v=2026.12.06-105"></script>
+<script src="firebase-config.js?v=2026.12.06-106"></script>
 <script>
 (() => {
 "use strict";
@@ -3601,9 +3604,9 @@ function avvisoHtml(){
 }
 /* ---------- messaggi: novità del responsabile, nuovi turni, idee e segnalazioni dei colleghi ---------- */
 const M = {news: [], fb: [], nUnsub: null, fUnsub: null, kind: "idea", seen: "", busy: false, fbOk: false, open: false, boss: ""};
-/* bozza pronta per Gerti: le novità in poche parole (si invia una volta sola) */
-const NEWS_DRAFT = {id: "novita-26-novembre", title: "Novità in «In turno» 🎨",
-  body: "Ora i colleghi sono divisi per colore:\n🟢 Con te · 🟡 Vi incrociate per poco · 🔴 Non vi incrociate\nSotto ogni nome trovi le ore che fate insieme.\n\nIn fondo c'è anche «Non in turno»: chi del tuo reparto quel giorno non c'è e perché (riposo, ferie, AVIS, inventario…)."};
+/* bozza pronta per Gerti: le novità in poche parole (si invia una volta sola); «to» = va solo a chi ha il cambio turno */
+const NEWS_DRAFT = {id: "novita-cambio-turno-dicembre", title: "Cambio turno: le novità 🔁", get to(){ return [...CX_PROVA]; },
+  body: "Nel cambio turno ci sono nuove funzioni:\n\n✏️ «Cambio i miei orari» ora si chiama «Scambio manuale». In «Turni dei colleghi» prendi il turno di un collega anche se fa più o meno ore: scegli «Stesso inizio» o «Stessa fine» e ognuno tiene le sue ore.\n⭐ In alto trovi gli scambi suggeriti: turni dall'altra parte della giornata con ore simili alle tue.\n🏬 Casse/CS, TV/PC e PE/GE: puoi scegliere il reparto, e con lo scambio cambia anche quello.\n🕙 Niente oltre la chiusura (22, Casse e CS 22:15): se serve, «Chiudi tu» ti fa entrare prima.\n⏱️ «Appuntamento» ti mostra gli scambi che ti lasciano libero.\n\nCome sempre il cambio vale quando lo accetto."};
 const msgKey = () => "msg-read-" + (SES.user ? SES.user.uid : "");
 function msgReadAt(){ let v = lsGet(msgKey()); if (!v){ v = new Date(Date.now() - 14 * 864e5).toISOString(); lsSet(msgKey(), v); } return v; }
 const hidKey = () => "msg-hidden-" + (SES.user ? SES.user.uid : "");
@@ -3661,7 +3664,7 @@ function renderMsg(){
   const el = $("#scr-msg"); if (!el || ROUTE !== "msg") return;
   const keep = {}; el.querySelectorAll("input[id],textarea[id]").forEach(i => keep[i.id] = i.type === "checkbox" ? i.checked : i.value);
   const seen = M.seen || msgReadAt(), me = meId(), items = msgItems();
-  const draftOpen = isAdmin() && !M.news.some(n => n.id === NEWS_DRAFT.id);
+  const draftOpen = isAdmin() && !M.news.some(n => n.id === NEWS_DRAFT.id), dTo = draftOpen && NEWS_DRAFT.to && NEWS_DRAFT.to.length && !M.toMode ? NEWS_DRAFT.to : null;
   const newsHtml = items.length ? `<ul class="msg-list">${items.map(n => { const nw = n.at > seen && n.by !== me;
       const all = isAdmin() && !String(n.id).startsWith("_avviso");
       return `<li class="msg-it ${n.kind === "turni" ? "k-turni" : "k-novita"}${nw ? " nw" : ""}"><button class="msg-x" data-act="msg-del" data-id="${esc(n.id)}" aria-label="Togli dalla mia pagina" title="Togli dalla mia pagina">${ICON.close}</button><span class="msg-i" aria-hidden="true">${n.kind === "turni" ? ICO.cal : ICO.spark}</span>
@@ -3669,14 +3672,15 @@ function renderMsg(){
     : `<p class="mut msg-empty">Ancora niente: appena arriva una novità la trovi qui.</p>`;
   const comp = isAdmin() ? `<section class="card msg-comp${M.comp ? " open" : ""}"><button class="comp-h" data-act="comp-open" aria-expanded="${!!M.comp}"><span>${ICO.send}Scrivi ai colleghi</span>${draftOpen && M.toMode !== "one" ? `<em class="comp-draft">bozza pronta</em>` : ""}<i aria-hidden="true">${ICO.chev}</i></button>${M.comp ? `
       <div class="n-to">
-        <div class="to-seg" role="group" aria-label="A chi"><button data-act="nto-all" aria-pressed="${M.toMode !== "one"}">A tutti</button><button data-act="nto-one" aria-pressed="${M.toMode === "one"}">A una persona</button></div>
+        <div class="to-seg" role="group" aria-label="A chi">${draftOpen && NEWS_DRAFT.to ? `<button data-act="nto-grp" aria-pressed="${!!dTo}">Cambio turno</button>` : ""}<button data-act="nto-all" aria-pressed="${M.toMode !== "one" && !dTo}">A tutti</button><button data-act="nto-one" aria-pressed="${M.toMode === "one"}">A una persona</button></div>
+        ${dTo ? `<p class="mut to-grp">Solo a chi ha il cambio turno: ${esc(dTo.map(staffName).filter(Boolean).join(", "))}</p>` : ""}
         ${M.toMode !== "one" ? "" : M.to ? (p => `<div class="to-chip"><span class="av ${dCls(usual(p.id))}">${avIn(p.id, p.name)}</span><b>${esc(p.full || p.name)}</b><button data-act="nto-clear" aria-label="Scegli un'altra persona">${ICON.close}</button></div>`)(msgPeople().find(x => x.id === M.to) || {id: M.to, name: staffName(M.to) || "Collega"})
           : `<label class="acc-q to-q">${ICO.search}<input type="search" id="nToQ" placeholder="Cerca il collega" autocomplete="off" spellcheck="false" aria-label="Cerca il collega a cui scrivere"></label><ul class="to-res" id="nToRes"></ul>`}
       </div>
       <input id="nTitle" maxlength="80" value="${esc(draftOpen ? NEWS_DRAFT.title : "")}" placeholder="Titolo" aria-label="Titolo">
       <textarea id="nBody" rows="${draftOpen && M.toMode !== "one" ? 11 : 5}" maxlength="800" placeholder="Messaggio" aria-label="Messaggio">${esc(draftOpen ? NEWS_DRAFT.body : "")}</textarea>
       <label class="chk-row"><input type="checkbox" id="nPush" checked> Manda anche la notifica</label>
-      <div class="row-act"><button class="btn primary" data-act="news-send">${ICO.send}${M.toMode === "one" ? (M.to ? "Invia a " + esc((msgPeople().find(x => x.id === M.to) || {}).name || staffName(M.to) || "lei/lui") : "Scegli a chi scrivere") : "Invia a tutti"}</button></div>` : ""}</section>` : "";
+      <div class="row-act"><button class="btn primary" data-act="news-send">${ICO.send}${M.toMode === "one" ? (M.to ? "Invia a " + esc((msgPeople().find(x => x.id === M.to) || {}).name || staffName(M.to) || "lei/lui") : "Scegli a chi scrivere") : dTo ? `Invia a ${dTo.length} colleghi` : "Invia a tutti"}</button></div>` : ""}</section>` : "";
   /* da colleghi a Gerti: un riquadro che si fa notare */
   const toBoss = M.boss ? "a " + M.boss : "al responsabile", ask = !isAdmin() ? `<section class="ask${M.open ? " open" : ""}">
       <button class="ask-h" data-act="ask-open" aria-expanded="${!!M.open}"><span class="ask-i" aria-hidden="true">${ICO.msg}</span><span class="ask-t"><b>Scrivi ${esc(toBoss)}</b><small>Un'idea per l'app o qualcosa che non va? Mandamela!</small></span><span class="ask-go" aria-hidden="true">${ICO.chev}</span></button>
@@ -3709,7 +3713,7 @@ async function newsSend(btn){
   const id = !M.news.some(n => n.id === NEWS_DRAFT.id) && title === NEWS_DRAFT.title ? NEWS_DRAFT.id : "n-" + Date.now().toString(36);
   btn.disabled = true;
   if (M.toMode === "one" && !M.to){ btn.disabled = false; return toast("Scegli prima il collega a cui scrivere"); }
-  const to = M.to ? [M.to] : [];
+  const to = M.to ? [M.to] : id === NEWS_DRAFT.id && NEWS_DRAFT.to && !M.toMode ? [...NEWS_DRAFT.to] : [];
   try { await S.db.doc("news/" + id).set({kind: "novita", title, body, at: new Date().toISOString(), by: meId() || "", ...(to.length ? {to} : {})}); }
   catch { btn.disabled = false; return toast("Non riesco a inviare il messaggio: controlla la connessione"); }
   let sent = 0; if (push) sent = await sendPushMsg(title, body.split(/\n\s*\n/)[0].replace(/\s+/g, " ").slice(0, 180), "./#msg", "turni-msg", to);
@@ -4040,8 +4044,8 @@ const heroToday = id => heroDay(id, todayStr());
 /* cambio turno: il responsabile e i colleghi in prova (codici interni dell'elenco colleghi) */
 const CX_PROVA = new Set(["dpl7ebDUmcMRaKJwBhdw", "RX2EXh4TQFQXFPS38KG5", "lVJIk4h14J8U1HzoqIcW", "SULDNQPD6JySRL5PckAe"]);
 const NEWCX = () => isAdmin() || CX_PROVA.has(meId());
-/* «Scambio manuale» con turni dei colleghi, ore diverse, suggeriti e cambi di reparto: per ora solo il responsabile li prova */
-const CX_NEW = () => isAdmin();
+/* «Scambio manuale» con turni dei colleghi, ore diverse, suggeriti e cambi di reparto: per tutti quelli che hanno il cambio turno */
+const CX_NEW = () => NEWCX();
 const CX = {d: "", step: "home", sel: "", fin: false, al: "", tab: "col", fromOwn: false, mot: "", nota: "", at: "", dur: 60, own: null, ownTpl: null, busy: false, list: [], unsub: null, err: ""};
 const CX_GRP = {CASS: "CASSE", CS: "CASSE", TV: "TVPC", PC: "TVPC", PE: "ELETTRO", GE: "ELETTRO"};   // reparti che si coprono a vicenda
 const CX_PT = [26, 18, 30, 22, 28, 16, 32, 20, 26, 18, 30, 24].map((r, i) => `<i class="pt" style="--a:${i * 30}deg;--r:${r}px"></i>`).join("");
@@ -4337,39 +4341,7 @@ function cxSumHtml(){
   const diff = cxMins(bl) - cxMins(mine);
   return `<div class="cx-sum"><div><b>Nuovo turno · ${esc(hm(cxMins(bl)))}</b><span class="cx-t">${cxTxt(bl)}${mine.length ? cxDpChg(mine, bl) : ""}</span></div>${diff ? `<span class="cx-plus${diff < 0 ? " meno" : ""}">${diff > 0 ? "+" + esc(cxDur(diff)) + " straordinario" : esc(cxDur(-diff)) + " in meno"}</span>` : `<span class="cx-plus pari">stesse ore</span>`}</div>`;
 }
-function cxApptRes(){ return CX_NEW() ? cxApptResNew() : cxApptResV1(); }
-function cxOwnHtml(){ return CX_NEW() ? cxOwnHtmlNew() : cxOwnHtmlV1(); }
-/* versione pubblicata prima (colleghi in prova): «Cambio i miei orari» con l'appuntamento e solo scambi a ore uguali */
-function cxApptResV1(){
-  const id = meId(), mine = sorted(myRows(CX.d, id)); if (!CX.at || !mine.length) return "";
-  const at = toMin(CX.at), z = at + CX.dur, free = bl => bl.every(b => toMin(b.e) <= at || toMin(b.s) >= z);
-  const a0 = Math.floor(Math.min(8 * 60, ...mine.map(b => toMin(b.s)), at) / 60) * 60, a1 = Math.ceil(Math.max(22 * 60, ...mine.map(b => toMin(b.e)), Math.min(z, 24 * 60)) / 60) * 60;
-  const x = m => Math.max(0, Math.min(100, (m - a0) / (a1 - a0) * 100)), mid = Math.round((a0 + a1) / 120);
-  const tl = `<div class="cx-tl"><span class="tr"></span>${mine.map(b => `<i style="left:${x(toMin(b.s))}%;width:${x(toMin(b.e)) - x(toMin(b.s))}%"></i>`).join("")}<i class="ap" style="left:${Math.min(x(at), 98.5)}%;width:${Math.max(1.5, x(z) - x(at))}%"></i><span class="tk" style="left:0">${a0 / 60}</span><span class="tk" style="left:${(mid * 60 - a0) / (a1 - a0) * 100}%">${mid}</span><span class="tk" style="left:100%">${a1 / 60}</span></div>`;
-  if (free(mine)) return `${tl}<p class="cx-empty ok">Con il tuo turno sei già libera/o a quell'ora: non serve cambiare 🙂</p>`;
-  /* solo turni con le tue stesse ore: nello scambio le ore di tutti e due restano uguali */
-  const c = cxMates(CX.d, id).filter(m => !m.diff && free(m.bl));
-  if (!c.length){ const dp = cxDept(CX.d, id);
-    return `<span class="cx-lbl">La giornata in ${esc(cxGrpName(dp.k, dp.mine, id))}</span>${cxDayTl(dp, [at, z])}
-    <p class="cx-note">Nessun turno con le tue stesse ore ti lascia libera/o durante l'appuntamento (in rosso): scrivi tu l'orario qui sopra.</p>`; }
-  return `${tl}${c.length ? `<span class="cx-lbl">Turni possibili · ti lasciano libera/o</span>
-    <ul class="cx-pl">${c.map(m => `<li><button type="button" class="cx-pp go" data-act="cx-goswap" data-s="${esc(m.sid)}">${cxAv(m.sid)}<div><span class="cx-t">${cxTxt(m.bl)}</span><span class="nm sm">lo fa ${esc(cxFirst(m.sid))}</span></div><span class="cx-go2">Scambia${CX_IC.chev}</span></button></li>`).join("")}</ul>`
-    : `<p class="cx-empty">Quel giorno nessun turno con le tue stesse ore ti lascia libera/o a quell'ora: scrivi tu l'orario qui sopra.</p>`}`;
-}
-function cxOwnHtmlV1(){
-  const mine = sorted(myRows(CX.d, meId()));
-  return `${cxHead(mine.length ? "Cambio i miei orari" : "Lavoro quel giorno", true)}<div class="sbody">
-    <span class="cx-lbl">${mine.length ? "Il nuovo orario" : "Il tuo orario"}</span>
-    <div class="cx-rows">${CX.own.map((r, i) => `<div class="cx-row">${cxTime("o" + i + "s", r.s, 15)}<span class="mut">–</span>${cxTime("o" + i + "e", r.e, 15)}${CX.own.length > 1 ? `<button type="button" class="cx-del" data-act="cx-delrow" data-i="${i}" aria-label="Togli questa fascia">${CX_IC.x}</button>` : `<span></span>`}</div>`).join("")}</div>
-    ${CX.own.length < 3 ? `<button type="button" class="cx-add" data-act="cx-addrow">+ Aggiungi una fascia</button>` : ""}
-    <div id="cxSum">${cxSumHtml()}</div>
-    ${mine.length ? `<div class="cx-apb"><div class="cx-aph"><span class="ic">${CX_IC.clk}</span><div><b>Ho un appuntamento</b><span>Dimmi quando: ti mostro i turni possibili</span></div></div>
-      <div class="cx-af"><span class="cx-lbl">A che ora</span>${cxTime("at", CX.at, 5)}
-      <span class="cx-lbl">Dura circa</span><div class="cx-chips cx-durs">${[30, 60, 120, 240].map(m => `<button type="button" class="cx-c${CX.dur === m ? " on" : ""}" data-act="cx-dur" data-m="${m}">${m === 240 ? "½ giornata" : esc(cxDur(m))}</button>`).join("")}</div></div>
-      <div id="cxAp">${cxApptRes()}</div></div>` : ""}
-    ${cxMotHtml()}${cxGoBtn(isAdmin() ? "Cambia il turno" : "Chiedi il cambio a " + (M.boss || "Gerti"))}</div>`;
-}
-function cxApptResNew(){
+function cxApptRes(){
   const id = meId(), mine = sorted(myRows(CX.d, id)); if (!CX.at || !mine.length) return "";
   const at = toMin(CX.at), z = at + CX.dur, free = bl => bl.every(b => toMin(b.e) <= at || toMin(b.s) >= z);
   const a0 = Math.floor(Math.min(8 * 60, ...mine.map(b => toMin(b.s)), at) / 60) * 60, a1 = Math.ceil(Math.max(22 * 60, ...mine.map(b => toMin(b.e)), Math.min(z, 24 * 60)) / 60) * 60;
@@ -4404,7 +4376,7 @@ function cxFitHtml(){
   return `${intro}<span class="cx-lbl cx-sul">${CX_IC.star}Scambi suggeriti · ${opp}, ore simili</span>${cxCards(S, false, ids)}
     ${L.length > S.length ? `<span class="cx-lbl">Tutti gli altri colleghi</span>${cxCards(L.filter(m => !ids.has(m.sid)))}` : ""}`;
 }
-function cxOwnHtmlNew(){
+function cxOwnHtml(){
   const mine = sorted(myRows(CX.d, meId()));
   return `${cxHead(mine.length ? "Scambio manuale" : "Lavoro quel giorno", true)}<div class="sbody">
     <span class="cx-lbl">${mine.length ? "Il nuovo orario" : "Il tuo orario"}</span>
@@ -5362,7 +5334,8 @@ document.addEventListener("click", async e => {
     msgHide(id); msgBadge(); renderMsg(); toast("Messaggio cancellato"); return;
   }
   if (act === "fb-del"){ if (!armed(el)) return; try { await S.db.doc("feedback/" + el.dataset.id).delete(); toast("Cancellato"); } catch { toast("Non riesco a cancellarlo"); } return; }
-  if (act === "nto-all"){ M.toMode = ""; M.to = ""; const t = $("#nTitle"), b = $("#nBody"); if (t && !t.value && b && !b.value && !M.news.some(n => n.id === NEWS_DRAFT.id)){ t.value = NEWS_DRAFT.title; b.value = NEWS_DRAFT.body; } return renderMsg(); }
+  if (act === "nto-grp"){ M.toMode = ""; M.to = ""; renderMsg(); return; }
+  if (act === "nto-all"){ M.toMode = NEWS_DRAFT.to ? "all" : ""; M.to = ""; const t = $("#nTitle"), b = $("#nBody"); if (t && !t.value && b && !b.value && !M.news.some(n => n.id === NEWS_DRAFT.id)){ t.value = NEWS_DRAFT.title; b.value = NEWS_DRAFT.body; } return renderMsg(); }
   if (act === "nto-one"){ M.toMode = "one"; const t = $("#nTitle"), b = $("#nBody"); if (t && t.value === NEWS_DRAFT.title){ t.value = ""; if (b) b.value = ""; } renderMsg(); const q = $("#nToQ"); if (q) q.focus(); return; }
   if (act === "nto-pick"){ M.to = el.dataset.id; return renderMsg(); }
   if (act === "nto-clear"){ M.to = ""; renderMsg(); const q = $("#nToQ"); if (q){ q.value = ""; q.focus(); } return; }
