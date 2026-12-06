@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Turni Arese</title>
-<!-- versione 2026.12.06-95 -->
+<!-- versione 2026.12.06-96 -->
 <meta name="description" content="Turni e agenda del reparto Telefonia &amp; Service, MediaWorld Arese">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)">
@@ -864,14 +864,13 @@ html,body{background:var(--bg);transition:background-color .2s}
 .daylist li.is-today .d{color:var(--now)}
 /* ---------- cambio turno ---------- */
 .cx-wrap{position:relative;margin-bottom:30px}
-/* scheda del giorno (nuova): tutto centrato, stessa distanza sopra e sotto l'orario, frecce sempre all'altezza dell'orario */
-.me-hero.nl{grid-template-rows:auto auto auto;align-content:center;row-gap:18px;min-height:268px}
-.me-hero.nl .hero-top,.me-hero.nl .hero-bot{align-self:auto}
-.me-hero.nl .hero-mid{position:relative;justify-self:stretch;display:grid;min-width:0}
+/* scheda del giorno (nuova): sopra e sotto restano ai bordi, l'orario sta al centro della scheda e le frecce sempre alla sua altezza */
+.me-hero.nl .hero-mid{position:relative;justify-self:stretch;display:grid;min-width:0;align-self:center}
 .me-hero.nl .hero-mid>.hn-arr.l{left:-52px}.me-hero.nl .hero-mid>.hn-arr.r{right:-52px}
 .me-hero.nl.in-r>.hero-mid,.me-hero.nl.in-l>.hero-mid{animation:none}
 .me-hero.nl.in-r .hero-mid>.hero-big{animation:in-r .22s ease both}.me-hero.nl.in-l .hero-mid>.hero-big{animation:in-l .22s ease both}
-.me-hero.has-cx{padding-bottom:44px}
+.me-hero.has-cx{padding-bottom:40px;min-height:272px}
+.me-hero.nl.has-cx .hero-mid{top:10px}   /* metà della differenza tra lo spazio sotto (bollino) e quello sopra: così l'orario sta al centro esatto della scheda */
 .cx-fab{--cx:#7DD3FC;position:absolute;left:50%;bottom:-27px;transform:translateX(-50%);z-index:5;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;
   color:#E3F5FF;background:#123B6B;border:3px solid var(--cx);box-shadow:0 10px 22px -8px rgba(14,21,38,.6);-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.3,1.4,.5,1)}
 .cx-fab svg{width:26px;height:26px}
@@ -966,12 +965,19 @@ html,body{background:var(--bg);transition:background-color .2s}
 .scrim.cx-on.cx-out .sheet{animation:cxDown .28s cubic-bezier(.4,0,.9,.5) forwards}
 @keyframes cxDown{to{transform:translateY(calc(100% + 24px))}}
 @keyframes cxFadeOut{to{background-color:transparent}}
-/* bollino toccato: si schiaccia e lancia un cerchio che si allarga un po' */
-.cx-fab.burst{animation:cxPress .5s cubic-bezier(.3,1.5,.5,1)}
-.cx-fab.burst::after{animation:cxBurst .55s cubic-bezier(.2,.7,.3,1) forwards;border-width:3px}
+/* bollino toccato («coriandoli»): si schiaccia inclinandosi, le frecce fanno mezzo giro, parte un cerchio e dal bordo schizzano puntini che svaniscono */
+.cx-fab .pt{position:absolute;z-index:-1;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#BFE9FF;opacity:0;pointer-events:none}
+.cx-fab .pt:nth-child(3n){background:#7DD3FC;width:6px;height:6px;margin:-3px}
+.cx-fab .pt:nth-child(4n){background:#fff;width:5px;height:5px;margin:-2.5px}
+.cx-fab.burst{animation:cxPress .6s cubic-bezier(.3,1.5,.5,1)}
+.cx-fab.burst svg{animation:cxSpin .6s cubic-bezier(.34,1.56,.64,1)}
+.cx-fab.burst::after{animation:cxBurst .5s cubic-bezier(.2,.7,.3,1) forwards;border-width:3px}
 .cx-fab.burst::before{animation:none;opacity:1}
-@keyframes cxPress{0%{transform:translateX(-50%) scale(1)}25%{transform:translateX(-50%) scale(.86)}100%{transform:translateX(-50%) scale(1)}}
-@keyframes cxBurst{0%{transform:scale(1);opacity:1}100%{transform:scale(1.75);opacity:0}}
+.cx-fab.burst .pt{animation:cxConf .62s cubic-bezier(.15,.7,.3,1) both}
+@keyframes cxPress{0%{transform:translateX(-50%) scale(1)}20%{transform:translateX(-50%) scale(.84) rotate(-6deg)}55%{transform:translateX(-50%) scale(1.08) rotate(3deg)}100%{transform:translateX(-50%) scale(1) rotate(0)}}
+@keyframes cxSpin{to{transform:rotate(180deg)}}
+@keyframes cxBurst{0%{transform:scale(1);opacity:1}100%{transform:scale(1.8);opacity:0}}
+@keyframes cxConf{0%{opacity:0;transform:rotate(var(--a)) translateY(-24px) scale(.6)}12%{opacity:1;transform:rotate(var(--a)) translateY(-28px) scale(1)}70%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(var(--r) * -1 - 26px)) scale(.4)}}
 /* ogni tasto: si schiaccia e torna su con un piccolo rimbalzo; le frecce fanno un passetto */
 .cx-sh button,.cx-req .btn{transition:transform .2s cubic-bezier(.3,1.6,.5,1),background-color .12s,border-color .12s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
 .cx-sh button:active,.cx-req .btn:active{transform:scale(.95);transition-duration:.06s}
@@ -982,7 +988,7 @@ html,body{background:var(--bg);transition:background-color .2s}
 .cx-tap{position:fixed;z-index:80;pointer-events:none;overflow:hidden}
 .cx-tap i{position:absolute;border-radius:50%;background:currentColor;opacity:.22;transform:translate(-50%,-50%) scale(0);animation:cxRip .32s cubic-bezier(.2,.7,.3,1) forwards}
 @keyframes cxRip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
-@media (prefers-reduced-motion:reduce){ .cx-fab.burst,.cx-fab.burst::after,.cx-tap i,.scrim.cx-on.cx-out,.scrim.cx-on.cx-out .sheet{animation:none} }
+@media (prefers-reduced-motion:reduce){ .cx-fab.burst,.cx-fab.burst::after,.cx-fab.burst svg,.cx-fab.burst .pt,.cx-tap i,.scrim.cx-on.cx-out,.scrim.cx-on.cx-out .sheet{animation:none} }
 /* pagina finale dello scambio e righe dei turni possibili */
 .cx-who{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;border:1.5px solid var(--tel);background:var(--tel-fill)}
 .cx-who .av{width:42px;height:42px}.cx-who b{display:block;font-size:16.5px}.cx-who .cx-t{display:block;font-size:15px;color:var(--ink)}
@@ -1752,7 +1758,7 @@ function qrSvg(text, color = "#0B1220", bg = "#FFFFFF") {
 if (typeof module !== "undefined") module.exports = { QRGEN, qrSvg };
 
 </script>
-<script src="firebase-config.js?v=2026.12.06-95"></script>
+<script src="firebase-config.js?v=2026.12.06-96"></script>
 <script>
 (() => {
 "use strict";
@@ -3968,7 +3974,7 @@ function heroDay(id, d){
       ${nl ? `<div class="hero-mid">${arr}${bigH}</div>` : bigH}
       <div class="hero-bot"><div class="hero-meta">${esc(meta)}</div>${line}</div>
     </section>`;
-  return cxOn ? `<div class="cx-wrap">${sec}<button type="button" class="cx-fab" data-act="cx-open" data-d="${d}" aria-label="Cambio turno" title="Cambio turno">${CX_IC.sw}</button></div>` : sec;
+  return cxOn ? `<div class="cx-wrap">${sec}<button type="button" class="cx-fab" data-act="cx-open" data-d="${d}" aria-label="Cambio turno" title="Cambio turno">${CX_IC.sw}${CX_PT}</button></div>` : sec;
 }
 const heroToday = id => heroDay(id, todayStr());
 
@@ -3977,6 +3983,7 @@ const heroToday = id => heroDay(id, todayStr());
 const NEWCX = () => isAdmin();
 const CX = {d: "", step: "home", sel: "", fin: false, mot: "", nota: "", at: "", dur: 60, own: null, ownTpl: null, busy: false, list: [], unsub: null, err: ""};
 const CX_GRP = {CASS: "CASSE", CS: "CASSE", TV: "TVPC", PC: "TVPC", PE: "ELETTRO", GE: "ELETTRO"};   // reparti che si coprono a vicenda
+const CX_PT = [26, 18, 30, 22, 28, 16, 32, 20, 26, 18, 30, 24].map((r, i) => `<i class="pt" style="--a:${i * 30}deg;--r:${r}px"></i>`).join("");
 const CX_MOT = ["Appuntamento", "Malattia", "Copertura reparto", "Altro"];
 const CX_IC = {
   sw: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 10.6A7.5 7.5 0 0 1 18.5 7.4"/><path d="M19.2 3.4v4.3h-4.3"/><path d="M19.4 13.4A7.5 7.5 0 0 1 5.5 16.6"/><path d="M4.8 20.6v-4.3h4.3"/></svg>`,
@@ -4240,7 +4247,7 @@ async function cxAct(act, el){
     /* il bollino «scoppia» con un cerchio che si allarga, poi sale la finestra */
     el.classList.remove("burst"); void el.offsetWidth; el.classList.add("burst"); setTimeout(() => el.classList.remove("burst"), 700);
     try { navigator.vibrate && navigator.vibrate(10); } catch {}
-    const d = el.dataset.d; return setTimeout(() => cxOpen(d), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 170);
+    const d = el.dataset.d; return setTimeout(() => cxOpen(d), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 240);
   }
   if (act === "cx-close") return cxClose();
   if (act === "cx-back"){ if (CX.fin){ CX.fin = false; CX.step = "own"; return cxRender(true); } CX.step = "home"; CX.sel = ""; return cxRender(true); }
