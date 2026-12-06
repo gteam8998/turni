@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Turni Arese</title>
-<!-- versione 2026.12.06-93 -->
+<!-- versione 2026.12.06-94 -->
 <meta name="description" content="Turni e agenda del reparto Telefonia &amp; Service, MediaWorld Arese">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)">
@@ -951,6 +951,38 @@ html,body{background:var(--bg);transition:background-color .2s}
 .cx-pp.ro{cursor:default}
 .cx-pp.ro .cx-t{color:var(--ink);font-size:16px}
 .cx-pp .nm.sm{font-size:13.5px;font-weight:600;color:var(--ink-2)}
+/* la finestra del cambio turno: alta quanto serve (l'altezza scorre morbida), non si trascina */
+.scrim.cx-on{overflow:hidden;overscroll-behavior:none}
+.scrim.cx-on .sheet{min-height:min(46dvh,400px);overscroll-behavior:none;will-change:height}
+/* chiusura: scende come è salita */
+.scrim.cx-on.cx-out{animation:cxFadeOut .28s ease forwards}
+.scrim.cx-on.cx-out .sheet{animation:cxDown .28s cubic-bezier(.4,0,.9,.5) forwards}
+@keyframes cxDown{to{transform:translateY(calc(100% + 24px))}}
+@keyframes cxFadeOut{to{background-color:transparent}}
+/* bollino toccato: si schiaccia e lancia un cerchio che si allarga un po' */
+.cx-fab.burst{animation:cxPress .5s cubic-bezier(.3,1.5,.5,1)}
+.cx-fab.burst::after{animation:cxBurst .55s cubic-bezier(.2,.7,.3,1) forwards;border-width:3px}
+.cx-fab.burst::before{animation:none;opacity:1}
+@keyframes cxPress{0%{transform:translateX(-50%) scale(1)}25%{transform:translateX(-50%) scale(.86)}100%{transform:translateX(-50%) scale(1)}}
+@keyframes cxBurst{0%{transform:scale(1);opacity:1}100%{transform:scale(1.75);opacity:0}}
+/* ogni tasto: si schiaccia e torna su con un piccolo rimbalzo; le frecce fanno un passetto */
+.cx-sh button,.cx-req .btn{transition:transform .3s cubic-bezier(.3,1.6,.5,1),background-color .15s,border-color .15s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
+.cx-sh button:active,.cx-req .btn:active{transform:scale(.95);transition-duration:.08s}
+.cx-sh .cx-opt:active,.cx-sh .cx-pp:active,.cx-sh .cx-go:active{transform:scale(.975)}
+.cx-opt>svg,.cx-go2 svg,.cx-back svg{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.cx-opt:active>svg,.cx-pp:active .cx-go2 svg{transform:translateX(4px)}
+.cx-back:active svg{transform:translateX(-4px)}
+.cx-tap{position:fixed;z-index:80;pointer-events:none;overflow:hidden}
+.cx-tap i{position:absolute;border-radius:50%;background:currentColor;opacity:.2;transform:translate(-50%,-50%) scale(0);animation:cxRip .55s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes cxRip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){ .cx-fab.burst,.cx-fab.burst::after,.cx-tap i,.scrim.cx-on.cx-out,.scrim.cx-on.cx-out .sheet{animation:none} }
+/* pagina finale dello scambio e righe dei turni possibili */
+.cx-who{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;border:1.5px solid var(--tel);background:var(--tel-fill)}
+.cx-who .av{width:42px;height:42px}.cx-who b{display:block;font-size:16.5px}.cx-who .cx-t{display:block;font-size:15px;color:var(--ink)}
+.cx-go2{display:inline-flex;align-items:center;gap:2px;font-weight:800;font-size:14px;color:var(--tel-ink);white-space:nowrap}
+.cx-go2 svg{width:16px;height:16px}
+.cx-pp.go .cx-t{color:var(--ink);font-size:16px}
+.cx-sum.neutro{background:var(--surface);color:var(--ink-2)}
 /* apertura dal basso; lo sfondo resta fermo */
 html.cx-lock,html.cx-lock body{overflow:hidden;overscroll-behavior:none}
 .scrim.cx-on .sheet{overscroll-behavior:contain;animation:cxUp .42s cubic-bezier(.22,1,.36,1) both}
@@ -959,7 +991,7 @@ html.cx-lock,html.cx-lock body{overflow:hidden;overscroll-behavior:none}
 .cx-st.in>*{animation:cxStep .28s cubic-bezier(.22,1,.36,1) both}
 @keyframes cxUp{from{transform:translateY(calc(100% + 24px))}to{transform:none}}
 @keyframes cxFade{from{background-color:transparent}}
-@keyframes cxStep{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@keyframes cxStep{from{opacity:.3;transform:translateX(14px)}to{opacity:1;transform:none}}
 @media (min-width:700px){ @keyframes cxUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}} }
 @media (prefers-reduced-motion:reduce){ .scrim.cx-on,.scrim.cx-on .sheet,.cx-st.in>*{animation:none} }
 .cx-rows{display:grid;gap:8px}
@@ -1713,7 +1745,7 @@ function qrSvg(text, color = "#0B1220", bg = "#FFFFFF") {
 if (typeof module !== "undefined") module.exports = { QRGEN, qrSvg };
 
 </script>
-<script src="firebase-config.js?v=2026.12.06-93"></script>
+<script src="firebase-config.js?v=2026.12.06-94"></script>
 <script>
 (() => {
 "use strict";
@@ -2168,8 +2200,8 @@ function openSheet(html, onReady, focusSel){
   const f = (focusSel && sh.querySelector(focusSel)) || sh.querySelector("input:not([type=hidden]),select,textarea,.kindpick button,button.btn"); f && f.focus();
 }
 function closeSheet(){ S.staffOpen = false; S.stQ = ""; $("#scrim").hidden = true; $("#sheet").innerHTML = ""; document.documentElement.classList.remove("cx-lock"); lastFocus && lastFocus.focus && lastFocus.focus(); }
-$("#scrim").addEventListener("mousedown", e => { if (e.target.id === "scrim") closeSheet(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#scrim").hidden) closeSheet(); });
+$("#scrim").addEventListener("mousedown", e => { if (e.target.id === "scrim") ($("#scrim").classList.contains("cx-on") ? cxClose() : closeSheet()); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#scrim").hidden) ($("#scrim").classList.contains("cx-on") ? cxClose() : closeSheet()); });
 const sheetHead = t => `<header><h3>${t}</h3><button class="icon-btn" type="button" data-act="close" aria-label="Chiudi">${ICON.close}</button></header>`;
 
 
@@ -3934,7 +3966,7 @@ const heroToday = id => heroDay(id, todayStr());
 /* ---------- cambio turno: il collega chiede, solo il responsabile approva (da Messaggi) ----------
    Per ora lo vede solo il responsabile, per provarlo. I turni cambiano solo quando la richiesta viene accettata. */
 const NEWCX = () => isAdmin();
-const CX = {d: "", step: "home", sel: "", mot: "", nota: "", at: "", dur: 60, own: null, ownTpl: null, busy: false, list: [], unsub: null, err: ""};
+const CX = {d: "", step: "home", sel: "", fin: false, mot: "", nota: "", at: "", dur: 60, own: null, ownTpl: null, busy: false, list: [], unsub: null, err: ""};
 const CX_GRP = {CASS: "CASSE", CS: "CASSE", TV: "TVPC", PC: "TVPC", PE: "ELETTRO", GE: "ELETTRO"};   // reparti che si coprono a vicenda
 const CX_MOT = ["Appuntamento", "Malattia", "Copertura reparto", "Altro"];
 const CX_IC = {
@@ -3970,46 +4002,70 @@ function cxMates(d, id){
 }
 function cxOpen(d){
   if (!NEWCX() || !meId()) return;
-  const id = meId(), mine = cxClean(myRows(d, id));
-  Object.assign(CX, {d, step: "home", sel: "", mot: "", nota: "", at: "", dur: 60, busy: false});
-  CX.ownTpl = mine.length ? mine.find(b => cxKey(b, id) === cxMain(mine, id)) : null;
-  CX.own = mine.length ? mine.map(b => ({s: b.s, e: b.e})) : [{s: "09:00", e: "13:00"}];
+  Object.assign(CX, {d, step: "home", sel: "", fin: false, mot: "", nota: "", at: "", dur: 60, busy: false});
+  cxResetOwn();
   cxRender(true);
+}
+/* l'orario da modificare riparte sempre dal tuo turno vero (di riposo: trattini, nessun orario inventato) */
+function cxResetOwn(){
+  const id = meId(), mine = cxClean(myRows(CX.d, id));
+  CX.ownTpl = mine.length ? mine.find(b => cxKey(b, id) === cxMain(mine, id)) : null;
+  CX.own = mine.length ? mine.map(b => ({s: b.s, e: b.e})) : [{s: "", e: ""}];
+}
+/* chiusura: scende verso il basso come è salita */
+function cxClose(){
+  const sc = $("#scrim"); if (sc.hidden || sc.classList.contains("cx-out")) return;
+  if (!sc.classList.contains("cx-on")) return closeSheet();
+  sc.classList.add("cx-out");
+  setTimeout(() => { sc.classList.remove("cx-out"); closeSheet(); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 280);
 }
 function cxRender(top){
   const html = CX.step === "swap" ? cxSwapHtml() : CX.step === "own" ? cxOwnHtml() : cxHomeHtml();
   const sh = $("#sheet"), host = !$("#scrim").hidden && sh && sh.querySelector(".cx-sh");
-  if (host){ const keep = top ? 0 : sh.scrollTop; host.innerHTML = `<div class="cx-st${top ? " in" : ""}">${html}</div>`; sh.scrollTop = keep; return; }
+  if (host){ const keep = top ? 0 : sh.scrollTop; cxFlow(() => { host.innerHTML = `<div class="cx-st${top ? " in" : ""}">${html}</div>`; sh.scrollTop = keep; }); return; }
   openSheet(`<div class="cx-sh"><div class="cx-st">${html}</div></div>`, el => {
     el.addEventListener("input", e => { if (e.target.id === "cxNota") CX.nota = e.target.value; });
     el.addEventListener("change", cxOnChange);
   }, ".cx-sub");
   document.documentElement.classList.add("cx-lock");
 }
+/* la finestra si adatta al contenuto: quando cambia, l'altezza scorre morbida invece di saltare (niente spazi vuoti) */
+function cxFlow(fn){
+  const sh = $("#sheet"); if (!sh || matchMedia("(prefers-reduced-motion: reduce)").matches) return fn();
+  const a = sh.getBoundingClientRect().height;
+  sh.style.transition = "none"; sh.style.height = ""; fn();
+  const b = sh.getBoundingClientRect().height; if (Math.abs(a - b) < 2) return;
+  sh.style.height = a + "px"; sh.style.overflow = "hidden"; void sh.offsetHeight;
+  sh.style.transition = "height .36s cubic-bezier(.22,1,.36,1)"; sh.style.height = b + "px";
+  clearTimeout(cxFlow.t); cxFlow.t = setTimeout(() => { sh.style.height = ""; sh.style.transition = ""; sh.style.overflow = ""; }, 400);
+}
 /* orari scelti con due menu (ore e minuti): niente rotella che si chiude da sola, e il valore resta centrato */
-function cxTime(key, v, step, empty){
+function cxTime(key, v, step){
   const [h, m] = v ? v.split(":") : ["", ""], hs = [], ms = [];
   for (let i = 6; i <= 23; i++) hs.push(pad(i));
   for (let i = 0; i < 60; i += step) ms.push(pad(i));
   if (m && !ms.includes(m)){ ms.push(m); ms.sort(); }
-  return `<span class="cx-time${v ? "" : " empty"}"><select data-cx-t="${key}" data-p="h" aria-label="Ora">${empty ? `<option value=""${v ? "" : " selected"}>– –</option>` : ""}${hs.map(x => `<option${x === h ? " selected" : ""}>${x}</option>`).join("")}</select><b>:</b><select data-cx-t="${key}" data-p="m" aria-label="Minuti">${ms.map(x => `<option${x === (m || "00") ? " selected" : ""}>${x}</option>`).join("")}</select></span>`;
+  const o = (arr, cur) => `<option value=""${cur ? "" : " selected"}>– –</option>` + arr.map(x => `<option${x === cur ? " selected" : ""}>${x}</option>`).join("");
+  return `<span class="cx-time${v ? "" : " empty"}"><select data-cx-t="${key}" data-p="h" aria-label="Ora">${o(hs, h)}</select><b>:</b><select data-cx-t="${key}" data-p="m" aria-label="Minuti">${o(ms, m)}</select></span>`;
 }
 function cxOnChange(e){
   const t = e.target, key = t.dataset && t.dataset.cxT; if (!key) return;
-  const box = t.closest(".cx-time"), h = box.querySelector('[data-p="h"]').value, m = box.querySelector('[data-p="m"]').value || "00", v = h ? `${h}:${m}` : "";
+  const box = t.closest(".cx-time"), hs = box.querySelector('[data-p="h"]'), msel = box.querySelector('[data-p="m"]');
+  if (t === hs){ if (hs.value && !msel.value) msel.value = "00"; if (!hs.value) msel.value = ""; }
+  const v = hs.value && msel.value ? `${hs.value}:${msel.value}` : "";
   box.classList.toggle("empty", !v);
   if (key === "at"){
     CX.at = v;
     if (v && !CX.mot){ CX.mot = "Appuntamento"; const mm = $("#cxMot"); if (mm) mm.innerHTML = cxMotChips(); }
     if (v && (!CX.nota || /^Appuntamento alle /.test(CX.nota))){ CX.nota = `Appuntamento alle ${fmtClock(v)}`; const n = $("#cxNota"); if (n) n.value = CX.nota; }
-    const r = $("#cxAp"); if (r) r.innerHTML = cxApptRes();
+    const r = $("#cxAp"); if (r) cxFlow(() => { r.innerHTML = cxApptRes(); });
     return;
   }
   const mt = key.match(/^o(\d+)([se])$/); if (!mt) return;
-  const r = CX.own[+mt[1]]; if (r && v) r[mt[2]] = v;
+  const r = CX.own[+mt[1]]; if (r) r[mt[2]] = v;
   const sm = $("#cxSum"); if (sm) sm.innerHTML = cxSumHtml();
 }
-const cxHead = (t, back) => `<header>${back ? `<button class="cx-back" type="button" data-act="cx-back" aria-label="Indietro">${CX_IC.back}</button>` : ""}<h3>${t}</h3><button class="icon-btn" type="button" data-act="close" aria-label="Chiudi">${ICON.close}</button></header>
+const cxHead = (t, back) => `<header>${back ? `<button class="cx-back" type="button" data-act="cx-back" aria-label="Indietro">${CX_IC.back}</button>` : ""}<h3>${t}</h3><button class="icon-btn cx-x" type="button" data-act="cx-close" aria-label="Chiudi">${ICON.close}</button></header>
   <div class="cx-sub">${esc(capitalize(dateLong(CX.d)))}${(() => { const id = meId(), mine = sorted(myRows(CX.d, id)); const k = mine.length ? cxMain(mine, id) : cxHomeKey(id); return k ? " · " + esc(cxGrpName(k, mine, id)) : ""; })()}</div>`;
 const cxAv = sid => { const st = staffById(sid); return `<span class="av ${dCls(usual(sid))}">${avIn(sid, st ? st.name : "")}</span>`; };
 function cxMyPending(){ return CX.list.filter(c => c.date === CX.d && c.staffId === meId() && c.status === "attesa"); }
@@ -4044,10 +4100,13 @@ function cxSwapPreview(sel){
 }
 function cxSwapHtml(){
   const id = meId(), mine = sorted(myRows(CX.d, id)), easy = cxMates(CX.d, id).filter(x => !x.diff), sel = easy.find(x => x.sid === CX.sel);
+  if (CX.fin && sel) return `${cxHead("Scambio con " + esc(cxFirst(sel.sid)), true)}<div class="sbody">
+    <div class="cx-who">${cxAv(sel.sid)}<div><b>${esc(cxFirst(sel.sid))}</b><span class="cx-t">${cxTxt(sel.bl)}</span></div><span class="cx-ok">Stesse ore</span></div>
+    <span class="cx-lbl">Come diventa</span>${cxSwapRows(cxSwapPreview(sel))}${cxMotHtml()}${cxGoBtn("Chiedi lo scambio a " + (M.boss || "Gerti"))}</div>`;
   return `${cxHead("Scambio facile", true)}<div class="sbody">
     ${easy.length ? `<span class="cx-lbl">Fanno le tue stesse ore (${esc(hm(cxMins(mine)))})</span>
     <ul class="cx-pl">${easy.map(x => `<li><button type="button" class="cx-pp${x.sid === CX.sel ? " sel" : ""}" data-act="cx-pick" data-s="${esc(x.sid)}">${cxAv(x.sid)}<div><span class="nm">${esc(cxFirst(x.sid))}</span><span class="cx-t">${cxTxt(x.bl)}</span></div><span class="cx-ok">Stesse ore</span></button></li>`).join("")}</ul>`
-    : `<p class="cx-empty">Quel giorno nessuno del tuo reparto fa le tue stesse ore con un orario diverso. Prova con «Ho un appuntamento» o «Cambio i miei orari».</p>`}
+    : `<p class="cx-empty">Quel giorno nessuno del tuo reparto fa le tue stesse ore con un orario diverso. Prova con «Cambio i miei orari».</p>`}
     ${sel ? `<span class="cx-lbl">Come diventa</span>${cxSwapRows(cxSwapPreview(sel))}${cxMotHtml()}${cxGoBtn("Chiedi lo scambio a " + (M.boss || "Gerti"))}` : easy.length ? `<p class="cx-note">Tocca il collega con cui vi siete accordati.</p>` : ""}
   </div>`;
 }
@@ -4056,14 +4115,15 @@ function cxOwnBlocks(){
   return sorted(CX.own.filter(r => r.s && r.e).map(r => ({s: r.s, e: r.e, d: tpl.d || "tel", ...(tpl.g ? {g: tpl.g} : {})})));
 }
 function cxOwnErr(bl){
-  if (!bl.length) return "Scrivi almeno una fascia.";
+  if (CX.own.some(r => !!r.s !== !!r.e)) return "Completa la fascia: mancano dalle o alle.";
+  if (!bl.length) return "Scegli dalle e alle.";
   for (const b of bl) if (toMin(b.e) <= toMin(b.s)) return `La fascia ${fmtClock(b.s)}–${fmtClock(b.e)} finisce prima di iniziare.`;
   for (let i = 1; i < bl.length; i++) if (toMin(bl[i].s) < toMin(bl[i - 1].e)) return "Due fasce si sovrappongono: controlla gli orari.";
   return "";
 }
 function cxSumHtml(){
   const mine = sorted(myRows(CX.d, meId())), bl = cxOwnBlocks(), er = cxOwnErr(bl);
-  if (er) return `<div class="cx-sum er"><b>${esc(er)}</b></div>`;
+  if (er) return `<div class="cx-sum ${CX.own.every(r => !r.s && !r.e) || /^Completa/.test(er) ? "neutro" : "er"}"><b>${esc(er)}</b></div>`;
   const diff = cxMins(bl) - cxMins(mine);
   return `<div class="cx-sum"><div><b>Nuovo turno · ${esc(hm(cxMins(bl)))}</b><span class="cx-t">${cxTxt(bl)}</span></div>${diff ? `<span class="cx-plus${diff < 0 ? " meno" : ""}">${diff > 0 ? "+" + esc(cxDur(diff)) + " straordinario" : esc(cxDur(-diff)) + " in meno"}</span>` : `<span class="cx-plus pari">stesse ore</span>`}</div>`;
 }
@@ -4077,8 +4137,7 @@ function cxApptRes(){
   /* solo turni con le tue stesse ore: nello scambio le ore di tutti e due restano uguali */
   const c = cxMates(CX.d, id).filter(m => !m.diff && free(m.bl));
   return `${tl}${c.length ? `<span class="cx-lbl">Turni possibili · ti lasciano libera/o</span>
-    <ul class="cx-pl">${c.map(m => `<li class="cx-pp ro">${cxAv(m.sid)}<div><span class="cx-t">${cxTxt(m.bl)}</span><span class="nm sm">lo fa ${esc(cxFirst(m.sid))}</span></div><span class="cx-ok">Stesse ore</span></li>`).join("")}</ul>
-    <button type="button" class="cx-add" data-act="cx-swap">Chiedi uno scambio facile →</button>`
+    <ul class="cx-pl">${c.map(m => `<li><button type="button" class="cx-pp go" data-act="cx-goswap" data-s="${esc(m.sid)}">${cxAv(m.sid)}<div><span class="cx-t">${cxTxt(m.bl)}</span><span class="nm sm">lo fa ${esc(cxFirst(m.sid))}</span></div><span class="cx-go2">Scambia${CX_IC.chev}</span></button></li>`).join("")}</ul>`
     : `<p class="cx-empty">Quel giorno nessun turno con le tue stesse ore ti lascia libera/o a quell'ora: scrivi tu l'orario qui sopra.</p>`}`;
 }
 function cxOwnHtml(){
@@ -4089,7 +4148,7 @@ function cxOwnHtml(){
     ${CX.own.length < 3 ? `<button type="button" class="cx-add" data-act="cx-addrow">+ Aggiungi una fascia</button>` : ""}
     <div id="cxSum">${cxSumHtml()}</div>
     ${mine.length ? `<div class="cx-apb"><div class="cx-aph"><span class="ic">${CX_IC.clk}</span><div><b>Ho un appuntamento</b><span>Dimmi quando: ti mostro i turni possibili</span></div></div>
-      <div class="cx-af"><span class="cx-lbl">A che ora</span>${cxTime("at", CX.at, 5, true)}
+      <div class="cx-af"><span class="cx-lbl">A che ora</span>${cxTime("at", CX.at, 5)}
       <span class="cx-lbl">Dura circa</span><div class="cx-chips cx-durs">${[30, 60, 120, 240].map(m => `<button type="button" class="cx-c${CX.dur === m ? " on" : ""}" data-act="cx-dur" data-m="${m}">${m === 240 ? "½ giornata" : esc(cxDur(m))}</button>`).join("")}</div></div>
       <div id="cxAp">${cxApptRes()}</div></div>` : ""}
     ${cxMotHtml()}${cxGoBtn("Chiedi il cambio a " + (M.boss || "Gerti"))}</div>`;
@@ -4114,7 +4173,7 @@ async function cxSend(){
   catch (e) { CX.busy = false; cxRender(); return toast(e && e.code === "permission-denied" ? "Manca la regola dei cambi turno su Firebase: guarda LEGGIMI, punto «Cambi turno»." : "Non riesco a inviare la richiesta: controlla la connessione"); }
   const nm = st ? firstName(st) : "Un collega", body = doc.kind === "scambio" ? `${nm} chiede di scambiare ${dateLong(CX.d)} con ${cxFirst(doc.withId)}` : `${nm} chiede di cambiare il turno di ${dateLong(CX.d)}: ${cxPlain(doc.to)}`;
   cxNotifyBoss("Richiesta di cambio turno", body);
-  CX.busy = false; closeSheet(); toast(`Richiesta inviata a ${M.boss || "Gerti"}`);
+  CX.busy = false; cxClose(); toast(`Richiesta inviata a ${M.boss || "Gerti"}`);
 }
 async function cxNotifyBoss(title, body){
   if (!PUSH_URL || DEMO) return;
@@ -4167,15 +4226,21 @@ async function cxDecide(id, ok, btn){
   } catch (e) { if (btn) btn.disabled = false; writeErr(e); }
 }
 async function cxAct(act, el){
-  if (act === "cx-open") return cxOpen(el.dataset.d);
-  if (act === "cx-back"){ CX.step = "home"; CX.sel = ""; return cxRender(true); }
-  if (act === "cx-swap"){ CX.step = "swap"; CX.sel = ""; return cxRender(true); }
-  if (act === "cx-own"){ CX.step = "own"; return cxRender(true); }
+  if (act === "cx-open"){
+    /* il bollino «scoppia» con un cerchio che si allarga, poi sale la finestra */
+    el.classList.remove("burst"); void el.offsetWidth; el.classList.add("burst"); setTimeout(() => el.classList.remove("burst"), 700);
+    try { navigator.vibrate && navigator.vibrate(10); } catch {}
+    const d = el.dataset.d; return setTimeout(() => cxOpen(d), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 170);
+  }
+  if (act === "cx-close") return cxClose();
+  if (act === "cx-back"){ if (CX.fin){ CX.fin = false; CX.step = "own"; return cxRender(true); } CX.step = "home"; CX.sel = ""; return cxRender(true); }
+  if (act === "cx-swap"){ CX.step = "swap"; CX.sel = ""; CX.fin = false; return cxRender(true); }
+  if (act === "cx-goswap"){ CX.step = "swap"; CX.sel = el.dataset.s; CX.fin = true; if (!CX.mot) CX.mot = "Appuntamento"; return cxRender(true); }
+  if (act === "cx-own"){ CX.step = "own"; CX.fin = false; cxResetOwn(); return cxRender(true); }
   if (act === "cx-pick"){ CX.sel = CX.sel === el.dataset.s ? "" : el.dataset.s; return cxRender(); }
   if (act === "cx-mot"){ CX.mot = el.dataset.m; const mm = $("#cxMot"); if (mm) mm.innerHTML = cxMotChips(); return; }
-  if (act === "cx-dur"){ CX.dur = +el.dataset.m; el.parentNode.querySelectorAll(".cx-c").forEach(b => b.classList.toggle("on", b === el)); const r = $("#cxAp"); if (r) r.innerHTML = cxApptRes(); return; }
-  if (act === "cx-addrow"){ const l = CX.own[CX.own.length - 1], s = l ? Math.min(toMin(l.e) + 30, 22 * 60) : 9 * 60, e = Math.min(s + 4 * 60, 23 * 60 + 45);
-    const t = m => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`; CX.own.push({s: t(s), e: t(e)}); return cxRender(); }
+  if (act === "cx-dur"){ CX.dur = +el.dataset.m; el.parentNode.querySelectorAll(".cx-c").forEach(b => b.classList.toggle("on", b === el)); const r = $("#cxAp"); if (r) cxFlow(() => { r.innerHTML = cxApptRes(); }); return; }
+  if (act === "cx-addrow"){ CX.own.push({s: "", e: ""}); return cxRender(); }
   if (act === "cx-delrow"){ CX.own.splice(+el.dataset.i, 1); return cxRender(); }
   if (act === "cx-send") return cxSend();
   if (act === "cx-withdraw"){ if (!armed(el)) return; try { await S.db.doc("cambi/" + el.dataset.id).delete(); toast("Richiesta ritirata"); cxRender(); } catch (e) { writeErr(e); } return; }
@@ -4927,6 +4992,16 @@ document.addEventListener("pointerdown", e => {
   o.className = "tap-rip"; o.style.cssText = `left:${cx}px;top:${cy}px;--s:${(far * 2 + 4).toFixed(0)}px;--c:${getComputedStyle(b).color}`;
   box.appendChild(o); document.body.appendChild(box); o.addEventListener("animationend", () => box.remove()); setTimeout(() => box.remove(), 1200);
   try { navigator.vibrate && navigator.vibrate(8); } catch {}
+}, {passive: true});
+/* cambio turno: ogni tasto fa un cerchio che si allarga da dove tocchi (sopra a tutto, così resta anche se la finestra si ridisegna) */
+document.addEventListener("pointerdown", e => {
+  const b = e.target.closest && e.target.closest(".cx-sh button, .cx-req .btn"); if (!b || b.disabled) return;
+  const r = b.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, s = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y)) * 2 + 6;
+  const box = document.createElement("span"), o = document.createElement("i");
+  box.className = "cx-tap"; box.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(b).borderRadius};color:${getComputedStyle(b).color}`;
+  o.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px`;
+  box.appendChild(o); document.body.appendChild(box); o.addEventListener("animationend", () => box.remove()); setTimeout(() => box.remove(), 900);
+  try { navigator.vibrate && navigator.vibrate(6); } catch {}
 }, {passive: true});
 /* al rilascio il tasto (anche quello nuovo, se la scheda si è ridisegnata) torna su con il rimbalzo */
 document.addEventListener("click", e => {
