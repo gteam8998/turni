@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Turni Arese</title>
-<!-- versione 2026.12.07-108 -->
+<!-- versione 2026.12.07-109 -->
 <meta name="description" content="Turni e agenda del reparto Telefonia &amp; Service, MediaWorld Arese">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)">
@@ -1830,7 +1830,7 @@ function qrSvg(text, color = "#0B1220", bg = "#FFFFFF") {
 if (typeof module !== "undefined") module.exports = { QRGEN, qrSvg };
 
 </script>
-<script src="firebase-config.js?v=2026.12.07-108"></script>
+<script src="firebase-config.js?v=2026.12.07-109"></script>
 <script>
 (() => {
 "use strict";
@@ -1984,6 +1984,10 @@ function computeUsual(){
     if (!b || !b.s || !b.e) return; const g = blkGroup(b, sid); if (g === "NEUTRO") return;
     const o = (gm[sid] = gm[sid] || {}); o[g] = (o[g] || 0) + Math.max(0, toMin(b.e) - toMin(b.s)); })));
   S.ugrp = {}; Object.entries(gm).forEach(([sid, o]) => { S.ugrp[sid] = Object.keys(o).sort((x, y) => o[y] - o[x])[0]; });
+  /* giornata tipica: la mediana delle ore dei giorni lavorati (serve per proporre nei cambi riposo solo colleghi con ore simili) */
+  const dl = {}; Object.values(all).forEach(doc => Object.entries((doc && doc.rows) || {}).forEach(([sid, bl]) => {
+    const t = (Array.isArray(bl) ? bl : []).reduce((n, b) => n + (b && b.s && b.e ? Math.max(0, toMin(b.e) - toMin(b.s)) : 0), 0); if (t) (dl[sid] = dl[sid] || []).push(t); }));
+  S.dayLen = {}; Object.entries(dl).forEach(([sid, a]) => { a.sort((x, y) => x - y); S.dayLen[sid] = a[a.length >> 1]; });
 }
 const usual = sid => (S.usual[sid] && S.usual[sid].d) || "";
 const usualText = sid => S.usual[sid] ? `di solito ${deptName(S.usual[sid].d)}` : "";
@@ -4337,6 +4341,10 @@ const CX_DPN = {CASS: "Casse", CS: "Centro servizi", TV: "TV", PC: "PC", PE: "Pi
 /* cambio riposo su due giorni: per ora lo prova solo il responsabile */
 const CX_REST = () => isAdmin();
 const cxIsOff = (d, sid) => !myRows(d, sid).length && ["", "R"].includes(absOf(d, sid));
+/* ore simili: al massimo un'ora di differenza. La giornata tipica viene dagli ultimi turni (o dal contratto diviso 5); chi non ha né l'una né l'altro non viene proposto */
+const cxTyp = sid => (S.dayLen && S.dayLen[sid]) || (Number((staffById(sid) || {}).contratto) > 0 ? Math.round(Number(staffById(sid).contratto) * 12) : 0);
+const cxNear = (a, b) => Math.abs(a - b) <= 60;
+const cxLike = (sid, mins) => { const t = cxTyp(sid); return t > 0 && cxNear(t, mins); };
 const cxGrpOf = (bl, sid) => { const k = cxMain(bl, sid); return CX_GRP[k] || k; };
 const cxHr = t => { const [h, m] = t.split(":"); return m === "00" ? String(+h) : `${+h}:${m}`; };
 /* la settimana di quel giorno: per ogni giorno il tuo turno; si possono scegliere solo giorni da oggi in poi e già caricati */
@@ -4360,7 +4368,7 @@ function cxPlan(){
     const a = {date: CX.d, from: [], to, ...(tk ? {withId: tk.sid, withFrom: cxClean(tk.bl), withTo: []} : {})};
     let b = null, pair = null;
     if (CX.d2){ const f2 = cxClean(myRows(CX.d2, id)); b = {date: CX.d2, from: f2, to: []};
-      if (tk && cxIsOff(CX.d2, tk.sid)){ pair = `${GG[pd(CX.d2).getDay()]} ${cxFirst(tk.sid)} è di riposo: fa il tuo turno ${cxPlain(f2)}`; if (CX.pair) Object.assign(b, {withFrom: [], withTo: f2}); } }
+      if (tk && cxIsOff(CX.d2, tk.sid) && f2.length && cxNear(cxMins(f2), cxMins(tk.bl))){ pair = `${GG[pd(CX.d2).getDay()]} ${cxFirst(tk.sid)} è di riposo: fa il tuo turno ${cxPlain(f2)}`; if (CX.pair) Object.assign(b, {withFrom: [], withTo: f2}); } }
     return {a, b, pair};
   }
   /* lavori: vai a riposo (con o senza chi ti copre); in un tuo giorno di riposo lavori il tuo orario (o il turno di chi ti copre, che va a riposo) */
@@ -4369,7 +4377,7 @@ function cxPlan(){
   let b = null, pair = null;
   if (CX.d2){ b = {date: CX.d2, from: [], to: mine};
     const cb = cov ? cxClean(myRows(CX.d2, cov.id)) : [];
-    if (cb.length && cxGrpOf(cb, cov.id) === cxGrpOf(mine, id)){ pair = `${GG[pd(CX.d2).getDay()]} ${cxFirst(cov.id)} lavora ${cxPlain(cb)}: prendi il suo turno e ${cxFirst(cov.id)} va a riposo`; if (CX.pair) Object.assign(b, {to: cb, withFrom: cb, withTo: []}); } }
+    if (cb.length && cxGrpOf(cb, cov.id) === cxGrpOf(mine, id) && cxNear(cxMins(cb), cxMins(mine))){ pair = `${GG[pd(CX.d2).getDay()]} ${cxFirst(cov.id)} lavora ${cxPlain(cb)}: prendi il suo turno e ${cxFirst(cov.id)} va a riposo`; if (CX.pair) Object.assign(b, {to: cb, withFrom: cb, withTo: []}); } }
   return {a, b, pair};
 }
 const cxPlanDoc = P => ({kind: P.a.withId ? "scambio" : "orari", ...(P.a.to.length ? {} : {rest: true}), from: P.a.from, to: P.a.to,
@@ -4410,9 +4418,10 @@ function cxPlanBox(P){
   return `<span class="cx-lbl">Come diventa</span>${cxPlanRows(doc)}${doc.date2 || doc.withId ? `<p class="cx-tot">${esc(cxWeekTot(doc))}</p>` : ""}`;
 }
 /* chi ti può coprire: colleghi del tuo reparto (gemelli compresi) che quel giorno sono a riposo (non in ferie, malattia, AVIS…) */
-function cxRestMates(){
+function cxRestMates(all){
   const id = meId(), mine = cxClean(myRows(CX.d, id)), k0 = mine.length ? cxMain(mine, id) : cxHomeKey(id), k = CX_GRP[k0] || k0, rows = rowsOf(CX.d);
-  return (S.staffAll || S.staff).filter(st => st.id !== id && !st.hide && !(rows[st.id] || []).length && ["", "R"].includes(absOf(CX.d, st.id)) && cxHomeKey(st.id) === k)
+  return (S.staffAll || S.staff).filter(st => st.id !== id && !st.hide && !(rows[st.id] || []).length && ["", "R"].includes(absOf(CX.d, st.id)) && cxHomeKey(st.id) === k
+      && (all || !mine.length || cxLike(st.id, cxMins(mine))))
     .sort((a, b) => cxFirst(a.id).localeCompare(cxFirst(b.id)));
 }
 function cxRestHtml(){
@@ -4422,16 +4431,17 @@ function cxRestHtml(){
     <span class="cx-lbl">Chi ti copre</span>
     <ul class="cx-pl"><li><button type="button" class="cx-pp${sel ? "" : " sel"}" data-act="cx-cover" data-s=""><span class="av cx-av0">${CX_IC.rest}</span><div><span class="nm">Nessuno</span><span class="cx-t">Solo riposo · ${esc(hm(cxMins(mine)))} in meno</span></div></button></li>
       ${L.map(x => `<li><button type="button" class="cx-pp${sel && sel.id === x.id ? " sel" : ""}" data-act="cx-cover" data-s="${esc(x.id)}">${cxAv(x.id)}<div><span class="nm">${esc(cxFirst(x.id))}</span><span class="cx-t">Di riposo · fa il tuo turno</span></div></button></li>`).join("")}</ul>
-    ${L.length ? "" : `<p class="cx-note">Quel giorno nel tuo reparto nessun collega è a riposo.</p>`}
+    ${L.length ? "" : `<p class="cx-note">${cxRestMates(true).length ? `Quel giorno nessun collega a riposo fa giornate simili alla tua (${esc(hm(cxMins(mine)))}).` : "Quel giorno nel tuo reparto nessun collega è a riposo."}</p>`}
     <span class="cx-lbl">Sposta il riposo</span><p class="cx-note">Facoltativo: lavori ${esc(cxPlain(mine))} in un tuo giorno di riposo della settimana, così le ore restano uguali.</p>
     ${cxWeekHtml("r")}${cxPairHtml(P)}
     ${cxMotHtml()}${cxGoBtn(isAdmin() ? (CX.d2 ? "Cambia i turni" : "Mettimi a riposo") : "Chiedi il riposo a " + (M.boss || "Gerti"))}</div>`;
 }
 /* giorno di riposo: chi lavora quel giorno nel tuo reparto (prendi il suo turno e lui va a riposo) e quale tuo giorno diventa riposo */
 function cxRestDayHtml(){
-  const L = cxDept(CX.d, meId()).list, P = cxPlan();
+  const all = cxDept(CX.d, meId()).list, ty = cxTyp(meId()), L = all.filter(m => ty > 0 && cxNear(cxMins(m.bl), ty)), P = cxPlan();
   return `${L.length ? `<span class="cx-lbl">Prendi il turno di un collega</span><div class="cx-fl">${L.map(m => `<div class="cx-fc cp${CX.take === m.sid ? " su" : ""}"><div class="hd">${cxAv(m.sid)}<div><b>${esc(cxFirst(m.sid))}</b><span class="cx-t">${cxTxt(m.bl)}</span></div><span class="cx-hc">${esc(hm(cxMins(m.bl)))}</span></div>
       <div class="op"><button type="button" class="cx-fo one" data-act="cx-take" data-s="${esc(m.sid)}"><small>${CX.take === m.sid ? "Scelto · " : ""}Prendi il suo turno · ${esc(cxFirst(m.sid))} va a riposo</small><span class="cx-t">${cxTxt(m.bl)}</span>${CX.take === m.sid ? "" : CX_IC.chev}</button></div></div>`).join("")}</div>` : ""}
+    ${!L.length && all.length ? `<p class="cx-note">Quel giorno nessun collega fa un turno simile alla tua giornata (${esc(hm(ty))}): scrivi tu l'orario qui sopra.</p>` : ""}
     <span class="cx-lbl">Quale tuo giorno diventa di riposo?</span>${cxWeekHtml("w")}${cxPairHtml(P)}
     <div id="cxPlan">${cxPlanBox(P)}</div>`;
 }
