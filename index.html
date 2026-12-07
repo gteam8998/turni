@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Turni Arese</title>
-<!-- versione 2026.12.07-109 -->
+<!-- versione 2026.12.07-110 -->
 <meta name="description" content="Turni e agenda del reparto Telefonia &amp; Service, MediaWorld Arese">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)">
@@ -1830,7 +1830,7 @@ function qrSvg(text, color = "#0B1220", bg = "#FFFFFF") {
 if (typeof module !== "undefined") module.exports = { QRGEN, qrSvg };
 
 </script>
-<script src="firebase-config.js?v=2026.12.07-109"></script>
+<script src="firebase-config.js?v=2026.12.07-110"></script>
 <script>
 (() => {
 "use strict";
@@ -4339,7 +4339,7 @@ const cxOwnTpl = () => { const id = meId(), mine = cxClean(myRows(CX.d, id)); re
 const cxTwins = () => { const t = cxOwnTpl(), k = t.d === "alt" ? sigKey(t.g) : "", g = CX_GRP[k]; return g ? Object.keys(CX_GRP).filter(x => CX_GRP[x] === g) : []; };
 const CX_DPN = {CASS: "Casse", CS: "Centro servizi", TV: "TV", PC: "PC", PE: "Piccolo elettr.", GE: "Grande elettr."};
 /* cambio riposo su due giorni: per ora lo prova solo il responsabile */
-const CX_REST = () => isAdmin();
+const CX_REST = () => NEWCX();
 const cxIsOff = (d, sid) => !myRows(d, sid).length && ["", "R"].includes(absOf(d, sid));
 /* ore simili: al massimo un'ora di differenza. La giornata tipica viene dagli ultimi turni (o dal contratto diviso 5); chi non ha né l'una né l'altro non viene proposto */
 const cxTyp = sid => (S.dayLen && S.dayLen[sid]) || (Number((staffById(sid) || {}).contratto) > 0 ? Math.round(Number(staffById(sid).contratto) * 12) : 0);
@@ -4406,7 +4406,7 @@ function cxPlanRows(c){
 /* ore della settimana: quanto cambiano per te (e per il collega) */
 function cxWeekTot(c){
   const d = (a, b) => cxMins(b) - cxMins(a), me = d(c.from, c.to) + d(c.from2 || [], c.to2 || []), wi = c.withId ? d(c.withFrom || [], c.withTo || []) + (c.withTo2 ? d(c.withFrom2 || [], c.withTo2) : 0) : null;
-  const f = (n, x) => `${n} ${x === 0 ? "stesse ore" : (x > 0 ? "+" : "−") + cxDur(Math.abs(x))}`;
+  const f = (n, x) => `${n} ${x === 0 ? "stesse ore" : (x > 0 ? "+" : "−") + cxDur(Math.abs(x)).replace(/ /g, "\u00a0")}`;
   return `In settimana: ${f(c.mine ? "tu" : cxFirst(c.staffId), me)}${wi !== null ? " · " + f(cxFirst(c.withId), wi) : ""}`;
 }
 function cxPairHtml(P){
@@ -4560,7 +4560,9 @@ async function cxSend(){
   if (isAdmin()) return cxSelf(doc);
   try { await S.db.collection("cambi").add(doc); }
   catch (e) { CX.busy = false; cxRender(); return toast(e && e.code === "permission-denied" ? "Manca la regola dei cambi turno su Firebase: guarda LEGGIMI, punto «Cambi turno»." : "Non riesco a inviare la richiesta: controlla la connessione"); }
-  const nm = st ? firstName(st) : "Un collega", body = doc.kind === "scambio" ? `${nm} chiede di scambiare ${dateLong(CX.d)} con ${cxFirst(doc.withId)}` : `${nm} chiede di cambiare il turno di ${dateLong(CX.d)}: ${cxPlain(doc.to)}`;
+  const nm = st ? firstName(st) : "Un collega", body = doc.date2 ? `${nm} chiede un cambio riposo: ${cxTwoDays(CX.d, doc.date2)}${doc.withId ? ` (con ${cxFirst(doc.withId)})` : ""}`
+    : doc.rest ? `${nm} chiede di mettersi a riposo ${dateLong(CX.d)}${doc.withId ? ` e ${cxFirst(doc.withId)} fa il suo turno` : ""}`
+    : doc.kind === "scambio" ? `${nm} chiede di scambiare ${dateLong(CX.d)} con ${cxFirst(doc.withId)}` : `${nm} chiede di cambiare il turno di ${dateLong(CX.d)}: ${cxPlain(doc.to)}`;
   cxNotifyBoss("Richiesta di cambio turno", body);
   CX.busy = false; cxClose(); toast(`Richiesta inviata a ${M.boss || "Gerti"}`);
 }
