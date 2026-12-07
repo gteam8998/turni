@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Turni Arese</title>
-<!-- versione 2026.12.07-107 -->
+<!-- versione 2026.12.07-108 -->
 <meta name="description" content="Turni e agenda del reparto Telefonia &amp; Service, MediaWorld Arese">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)">
@@ -1830,7 +1830,7 @@ function qrSvg(text, color = "#0B1220", bg = "#FFFFFF") {
 if (typeof module !== "undefined") module.exports = { QRGEN, qrSvg };
 
 </script>
-<script src="firebase-config.js?v=2026.12.07-107"></script>
+<script src="firebase-config.js?v=2026.12.07-108"></script>
 <script>
 (() => {
 "use strict";
@@ -2194,18 +2194,18 @@ function renderAppts(){
       : `<span><span class="k">Pezzo da cambiare:</span><b>${esc(a.part)}</b></span>`;
     const price = `<span><span class="k">Prezzo detto:</span>${typeof a.price === "number" ? `<span class="price">${money(a.price)}</span>` : `<span class="price none">non comunicato</span>`}</span>`;
     const by = nameOf(a.by) ? `<span class="a-by">segnato da ${esc(nameOf(a.by))}</span>` : "";
-    return `<li class="appt ${a.kind}${a.status === "assente" || a.status === "fatto" ? " dim" : ""}">
+    return `<li class="appt ${esc(a.kind)}${a.status === "assente" || a.status === "fatto" ? " dim" : ""}">
       <div class="a-time ${a.time ? "" : "none"}">${a.time ? esc(fmtClock(a.time)) : "senza orario"}</div>
       <div class="a-main">
-        <div class="a-top"><span class="kind ${a.kind}">${a.kind === "dati" ? "Passaggio dati" : "Riparazione"}</span>
-          <button class="status s-${st[0]}" data-act="status" data-id="${a.id}" ${S.canWrite ? "" : "disabled"} title="Clicca per cambiare stato"><i></i>${st[1]}</button>${by}</div>
+        <div class="a-top"><span class="kind ${esc(a.kind)}">${a.kind === "dati" ? "Passaggio dati" : "Riparazione"}</span>
+          <button class="status s-${st[0]}" data-act="status" data-id="${esc(a.id)}" ${S.canWrite ? "" : "disabled"} title="Clicca per cambiare stato"><i></i>${st[1]}</button>${by}</div>
         <h3 class="a-model">${esc(a.model)}</h3>
         <p class="kv">${what}${price}</p>
         <p class="kv"><span><span class="k">Cliente:</span>${a.name ? `<b>${esc(a.name)}</b>` : ""}
           <button class="phone" data-act="copy" data-v="${esc(digits(a.phone))}" title="Copia il numero">${esc(fmtPhone(a.phone))}${ICON.copy}<em>copia</em></button></span></p>
         ${a.note ? `<p class="a-note">${esc(a.note)}</p>` : ""}
       </div>
-      ${S.canWrite ? `<button class="btn" data-act="edit-appt" data-id="${a.id}">Modifica</button>` : ""}
+      ${S.canWrite ? `<button class="btn" data-act="edit-appt" data-id="${esc(a.id)}">Modifica</button>` : ""}
     </li>`;
   }).join("");
 }
@@ -2216,9 +2216,9 @@ function noteItem(n){
   const when = n.pinned && n.date ? `in bacheca dal ${pd(n.date).getDate()} ${MM[pd(n.date).getMonth()].slice(0,3)}` : "";
   const meta = [when, by].filter(Boolean).join(" · ");
   return `<li class="note${n.done ? " done" : ""}${n.pinned ? " pinned" : ""}">
-    <input type="checkbox" ${n.done ? "checked" : ""} ${S.canWrite ? "" : "disabled"} data-act="note-done" data-id="${n.id}" aria-label="Segna come fatta">
+    <input type="checkbox" ${n.done ? "checked" : ""} ${S.canWrite ? "" : "disabled"} data-act="note-done" data-id="${esc(n.id)}" aria-label="Segna come fatta">
     <div><p>${esc(n.text)}</p>${meta ? `<small>${meta}</small>` : ""}</div>
-    ${S.canWrite ? `<button class="x" data-act="note-del" data-id="${n.id}" data-confirm="Elimina" aria-label="Elimina nota" title="Elimina">${ICON.close.replace('viewBox', 'width="16" height="16" viewBox')}</button>` : "<span></span>"}
+    ${S.canWrite ? `<button class="x" data-act="note-del" data-id="${esc(n.id)}" data-confirm="Elimina" aria-label="Elimina nota" title="Elimina">${ICON.close.replace('viewBox', 'width="16" height="16" viewBox')}</button>` : "<span></span>"}
   </li>`;
 }
 function renderNotes(){
@@ -2534,7 +2534,7 @@ async function runSearch(){
   const hits = searchCache.filter(a => (qd.length >= 3 && digits(a.phone).includes(qd)) ||
     [a.name, a.model, a.part].some(x => String(x||"").toLowerCase().includes(q))
   ).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30);
-  box.innerHTML = hits.length ? hits.map(a => `<button class="res" data-act="goto" data-date="${a.date}">
+  box.innerHTML = hits.length ? hits.map(a => `<button class="res" data-act="goto" data-date="${esc(a.date)}">
       <b>${esc(a.model)} · ${a.kind === "dati" ? esc(a.gb) + " GB" : esc(a.part)}</b><span class="d">${pd(a.date).getDate()} ${MM[pd(a.date).getMonth()].slice(0,3)}${a.time ? " " + esc(fmtClock(a.time)) : ""}</span>
       <small>${a.name ? esc(a.name) + " · " : ""}${esc(fmtPhone(a.phone))}${typeof a.price === "number" ? " · " + money(a.price) : ""}</small></button>`).join("")
     : `<div class="res-empty">Nessun appuntamento trovato.</div>`;
@@ -3537,7 +3537,7 @@ const msgBtn = () => { if (isBanco()) return ""; const n = msgUnread(); return `
 function subscribeAvatars(){
   S.db.collection("avatars").onSnapshot(s => {
     if (s.metadata.fromCache && !s.docs.length) return;
-    S.avatarsLoaded = true; S.avatars = {}; s.docs.forEach(d => { const v = d.data(); if (v && typeof v.img === "string" && v.img.startsWith("data:image/")) S.avatars[d.id] = v.img; });
+    S.avatarsLoaded = true; S.avatars = {}; s.docs.forEach(d => { const v = d.data(); if (v && okImg(v.img)) S.avatars[d.id] = v.img; });
     const mine = meId() && S.avatars[meId()];
     if (mine && (P.themeAfterAvatar || (getMode() === "custom" && (getCustom() || {}).src !== mine.length + ":" + mine.slice(-24)))){ const first = P.themeAfterAvatar; P.themeAfterAvatar = false; themeFromAvatar(mine, first); }
     if (!mine && meId() && getMode() === "custom" && SES.member && !(s.metadata && s.metadata.fromCache)) setMode("light");   // solo se so chi sono: prima le foto possono arrivare prima dei nomi
@@ -3545,7 +3545,9 @@ function subscribeAvatars(){
   }, () => {});
 }
 /* contenuto del cerchietto: la foto se c'è, altrimenti le iniziali */
-const avIn = (id, name) => S.avatars[id] ? `<img src="${S.avatars[id]}" alt="">` : esc(initials(name));
+/* foto profilo: accetto solo un'immagine vera (jpeg, png o webp in base64 pulito); qualunque altra cosa è ignorata, così una «foto» truccata non può far girare codice */
+const okImg = v => typeof v === "string" && v.length < 2e6 && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+\/]+={0,2}$/.test(v);
+const avIn = (id, name) => okImg(S.avatars[id]) ? `<img src="${esc(S.avatars[id])}" alt="">` : esc(initials(name));
 function openCropper(file, sid){
   if (!sid) return;
   const st = {img: null, z: 1, ox: 0, oy: 0, ptrs: new Map(), pinch: null};
@@ -4668,13 +4670,13 @@ async function cxAct(act, el){
 
 /* la foto profilo a tutto schermo (si cambia o si toglie dalle impostazioni) */
 function zoomAvatar(sid, from){
-  const img = S.avatars[sid]; if (!img || $(".av-zoom")) return;
+  const img = S.avatars[sid]; if (!okImg(img) || $(".av-zoom")) return;
   /* sempre tonda, con il bordo dello stesso colore della foto piccola (reparto o tema); si chiude toccando ovunque */
   const ring = from ? getComputedStyle(from).borderTopColor : "";
   const st = staffById(sid), who = sid === meId() ? "La tua foto profilo" : `Foto di ${showName(st) || "un collega"}`;
   const o = document.createElement("div"); o.className = "av-zoom"; o.tabIndex = -1;
   o.setAttribute("role", "dialog"); o.setAttribute("aria-label", `${who}. Tocca per chiudere`);
-  o.innerHTML = `<img src="${img}" alt="${esc(who)}"${ring ? ` style="border-color:${ring}"` : ""}>`;
+  o.innerHTML = `<img src="${esc(img)}" alt="${esc(who)}"${ring ? ` style="border-color:${esc(ring)}"` : ""}>`;
   const back = document.activeElement;
   const close = () => { o.remove(); document.removeEventListener("keydown", key); back && back.focus && back.focus(); };
   const key = e => { if (e.key === "Escape" || e.key === "Enter" || e.key === " "){ e.preventDefault(); close(); } };
@@ -4833,7 +4835,7 @@ function renderMe(){
     ${ap.length ? `<section class="card"><h2>Appuntamenti da fare<small>${ap.length}</small></h2>
       <ul class="myap">${ap.map(a => `<li><div class="ma">
           <span class="ma-w">${isT ? `<b>${esc(relDay(a.date))}</b><span>${a.time ? esc(fmtClock(a.time)) : "senza ora"}</span>` : `<b>${a.time ? esc(fmtClock(a.time)) : "Senza ora"}</b>`}</span>
-          <span class="ma-m"><span class="ma-t"><span class="kind ${a.kind}">${a.kind === "dati" ? "Dati" : "Riparazione"}</span></span>
+          <span class="ma-m"><span class="ma-t"><span class="kind ${esc(a.kind)}">${a.kind === "dati" ? "Dati" : "Riparazione"}</span></span>
             <b>${esc(a.model)}</b><small>${a.kind === "dati" ? esc(a.gb) + " GB" : esc(a.part)}${typeof a.price === "number" ? " · " + money(a.price) : ""}${a.name ? " · " + esc(a.name) : ""}</small></span></div></li>`).join("")}</ul>
       <p class="mut">${isT ? "Sono quelli del Service che cadono nel tuo turno." : "Quelli del Service che cadono nel tuo turno di quel giorno."}</p></section>` : ""}
     ${matesCard}
@@ -5333,7 +5335,7 @@ function loadSnap(){
   const sn = SES.user && lsJson("turni-snap-" + SES.user.uid); if (!sn) return;
   if (Array.isArray(sn.staff) && !S.staffAll.length){ S.staffAll = sn.staff; S.staff = sn.staff.filter(x => !x.hide); }
   if (sn.shifts && !Object.keys(P.shifts).length) P.shifts = sn.shifts;
-  if (sn.av && sn.av.id && !S.avatars[sn.av.id]) S.avatars[sn.av.id] = sn.av.img;
+  if (sn.av && sn.av.id && !S.avatars[sn.av.id] && okImg(sn.av.img)) S.avatars[sn.av.id] = sn.av.img;
   try { computeUsual(); } catch {}
 }
 let snapT = null;
@@ -5440,7 +5442,7 @@ document.addEventListener("click", async e => {
     if (to === "custom"){
       let img = meId() && S.avatars[meId()];
       /* se le foto non sono ancora arrivate, la chiedo direttamente al database prima di dire che manca */
-      if (!img && meId() && !S.avatarsLoaded) try { const d = await S.db.doc("avatars/" + meId()).get(); const v = d.exists && d.data(); if (v && typeof v.img === "string" && v.img.startsWith("data:image/")){ img = v.img; S.avatars[meId()] = img; } } catch {}
+      if (!img && meId() && !S.avatarsLoaded) try { const d = await S.db.doc("avatars/" + meId()).get(); const v = d.exists && d.data(); if (v && okImg(v.img)){ img = v.img; S.avatars[meId()] = img; } } catch {}
       if (img) return themeFromAvatar(img, true);
       /* niente foto profilo: invito a sceglierne una, poi il tema parte da solo */
       P.themeAfterAvatar = true;
