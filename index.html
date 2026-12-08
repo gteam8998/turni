@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Turni Arese</title>
-<!-- versione 2026.12.08-113 -->
+<!-- versione 2026.12.08-114 -->
 <meta name="description" content="Turni e agenda del reparto Telefonia &amp; Service, MediaWorld Arese">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)">
@@ -1860,7 +1860,7 @@ function qrSvg(text, color = "#0B1220", bg = "#FFFFFF") {
 if (typeof module !== "undefined") module.exports = { QRGEN, qrSvg };
 
 </script>
-<script src="firebase-config.js?v=2026.12.08-113"></script>
+<script src="firebase-config.js?v=2026.12.08-114"></script>
 <script>
 (() => {
 "use strict";
@@ -2286,6 +2286,7 @@ function subscribeStatic(){
   S.db.collection("staff").onSnapshot(s => {
     live(s); if (s.metadata.fromCache && !s.docs.length) return;
     S.staffAll = docs(s).filter(x => x.name); S.staff = S.staffAll.filter(x => !x.hide); saveSnap(); if (!s.metadata.fromCache) syncAcc();
+    cxSubscribe();   // il cambio turno di un collega si accende solo quando si sa chi è: ora che l'elenco c'è, si ascoltano le sue richieste
     if (!uploadActive()) renderShifts();
     if (ROUTE === "me") renderMe(); else if (ROUTE === "set" && !typingIn("#scr-set")) renderSet();
     if (S.staffOpen && !(document.activeElement && document.activeElement.closest && document.activeElement.closest(".stafflist, .st-search"))) openStaff(document.activeElement && document.activeElement.id === "nsName");
@@ -3654,8 +3655,12 @@ function avvisoHtml(){
 /* ---------- messaggi: novità del responsabile, nuovi turni, idee e segnalazioni dei colleghi ---------- */
 const M = {news: [], fb: [], nUnsub: null, fUnsub: null, kind: "idea", seen: "", busy: false, fbOk: false, open: false, boss: ""};
 /* bozza pronta per Gerti: le novità in poche parole (si invia una volta sola); «to» = va solo a chi ha il cambio turno */
-const NEWS_DRAFT = {id: "novita-cambio-turno-dicembre", title: "Cambio turno: le novità 🔁", get to(){ return [...CX_PROVA]; },
-  body: "Nel cambio turno ci sono nuove funzioni:\n\n✏️ «Cambio i miei orari» ora si chiama «Scambio manuale». In «Turni dei colleghi» prendi il turno di un collega anche se fa più o meno ore: scegli «Stesso inizio» o «Stessa fine» e ognuno tiene le sue ore.\n⭐ In alto trovi gli scambi suggeriti: turni dall'altra parte della giornata con ore simili alle tue.\n🏬 Casse/CS, TV/PC e PE/GE: puoi scegliere il reparto, e con lo scambio cambia anche quello.\n🕙 Niente oltre la chiusura (22, Casse e CS 22:15): se serve, «Chiudi tu» ti fa entrare prima.\n⏱️ «Appuntamento» ti mostra gli scambi che ti lasciano libero.\n\nCome sempre il cambio vale quando lo accetto."};
+/* va solo a chi non aveva ancora il cambio turno: non ai primi quattro che l'hanno provato, non a chi scrive */
+const NEWS_DRAFT = {id: "cambio-turno-per-tutti", grp: "Solo i nuovi",
+  get to(){ const me = meId(); return (S.staffAll && S.staffAll.length ? S.staffAll : S.staff || []).filter(st => !st.hide && st.id !== me && !CX_PROVA.has(st.id)).map(st => st.id); },
+  hint: to => { const old = [...CX_PROVA].filter(id => staffById(id)).map(id => cxFirst(id)); return `Solo a chi non aveva ancora il cambio turno: ${to.length} colleghi${old.length ? ` (non ${old.join(", ")})` : ""}.`; },
+  title: "Cambio turno: ora lo chiedi dall'app 🔄",
+  body: "Da oggi il cambio turno si chiede dall'app.\n\nIn «La mia area» scegli il giorno con le frecce e tocca il tasto rotondo 🔄 sotto il tuo turno:\n🤝 Scambio facile: con un collega che quel giorno fa le tue stesse ore.\n✏️ Scambio manuale: prendi il turno di un collega anche con ore diverse, oppure scrivi tu l'orario.\n🌙 Mi metto a riposo / Lavoro quel giorno: sposti il riposo in un altro giorno della settimana.\n\nSi scambia nello stesso reparto (Casse e CS, TV e PC, PE e GE valgono come uno).\nLa richiesta arriva a me: finché non la accetto non cambia niente. Quando la accetto i turni cambiano (anche quello del collega, se c'è) e vi arriva un avviso."};
 const msgKey = () => "msg-read-" + (SES.user ? SES.user.uid : "");
 function msgReadAt(){ let v = lsGet(msgKey()); if (!v){ v = new Date(Date.now() - 14 * 864e5).toISOString(); lsSet(msgKey(), v); } return v; }
 const hidKey = () => "msg-hidden-" + (SES.user ? SES.user.uid : "");
@@ -3717,12 +3722,12 @@ function renderMsg(){
   const newsHtml = items.length ? `<ul class="msg-list">${items.map(n => { const nw = n.at > seen && n.by !== me;
       const all = isAdmin() && !String(n.id).startsWith("_avviso");
       return `<li class="msg-it ${n.kind === "turni" ? "k-turni" : "k-novita"}${nw ? " nw" : ""}"><button class="msg-x" data-act="msg-del" data-id="${esc(n.id)}" aria-label="Togli dalla mia pagina" title="Togli dalla mia pagina">${ICON.close}</button><span class="msg-i" aria-hidden="true">${n.kind === "turni" ? ICO.cal : ICO.spark}</span>
-        <div class="msg-c"><div class="msg-meta">${nw ? `<em class="msg-new">Nuovo</em>` : ""}${Array.isArray(n.to) && n.to.length ? `<em class="msg-to">${isAdmin() ? "Solo a " + esc(n.to.map(staffName).filter(Boolean).join(", ") || "un collega") : "Solo per te"}</em>` : ""}<small>${esc(whenText(n.at))}</small></div><b>${esc(n.title || "")}</b><p>${msgBody(n.body)}</p>${all ? `<button class="msg-all" data-act="msg-del" data-id="${esc(n.id)}" data-all="1" data-confirm="Sì, cancella per tutti">${Array.isArray(n.to) && n.to.length ? "Cancella anche per lei/lui" : "Cancella per tutti"}</button>` : ""}</div></li>`; }).join("")}</ul>`
+        <div class="msg-c"><div class="msg-meta">${nw ? `<em class="msg-new">Nuovo</em>` : ""}${Array.isArray(n.to) && n.to.length ? `<em class="msg-to">${isAdmin() ? (n.to.length > 4 ? `Solo a ${n.to.length} colleghi` : "Solo a " + esc(n.to.map(staffName).filter(Boolean).join(", ") || "un collega")) : "Solo per te"}</em>` : ""}<small>${esc(whenText(n.at))}</small></div><b>${esc(n.title || "")}</b><p>${msgBody(n.body)}</p>${all ? `<button class="msg-all" data-act="msg-del" data-id="${esc(n.id)}" data-all="1" data-confirm="Sì, cancella per tutti">${Array.isArray(n.to) && n.to.length ? "Cancella anche per lei/lui" : "Cancella per tutti"}</button>` : ""}</div></li>`; }).join("")}</ul>`
     : `<p class="mut msg-empty">Ancora niente: appena arriva una novità la trovi qui.</p>`;
   const comp = isAdmin() ? `<section class="card msg-comp${M.comp ? " open" : ""}"><button class="comp-h" data-act="comp-open" aria-expanded="${!!M.comp}"><span>${ICO.send}Scrivi ai colleghi</span>${draftOpen && M.toMode !== "one" ? `<em class="comp-draft">bozza pronta</em>` : ""}<i aria-hidden="true">${ICO.chev}</i></button>${M.comp ? `
       <div class="n-to">
-        <div class="to-seg" role="group" aria-label="A chi">${draftOpen && NEWS_DRAFT.to ? `<button data-act="nto-grp" aria-pressed="${!!dTo}">Cambio turno</button>` : ""}<button data-act="nto-all" aria-pressed="${M.toMode !== "one" && !dTo}">A tutti</button><button data-act="nto-one" aria-pressed="${M.toMode === "one"}">A una persona</button></div>
-        ${dTo ? `<p class="mut to-grp">Solo a chi ha il cambio turno: ${esc(dTo.map(staffName).filter(Boolean).join(", "))}</p>` : ""}
+        <div class="to-seg" role="group" aria-label="A chi">${draftOpen && NEWS_DRAFT.to ? `<button data-act="nto-grp" aria-pressed="${!!dTo}">${esc(NEWS_DRAFT.grp || "Cambio turno")}</button>` : ""}<button data-act="nto-all" aria-pressed="${M.toMode !== "one" && !dTo}">A tutti</button><button data-act="nto-one" aria-pressed="${M.toMode === "one"}">A una persona</button></div>
+        ${dTo ? `<p class="mut to-grp">${esc(NEWS_DRAFT.hint ? NEWS_DRAFT.hint(dTo) : "Solo a chi ha il cambio turno: " + dTo.map(staffName).filter(Boolean).join(", "))}</p>` : ""}
         ${M.toMode !== "one" ? "" : M.to ? (p => `<div class="to-chip"><span class="av ${dCls(usual(p.id))}">${avIn(p.id, p.name)}</span><b>${esc(p.full || p.name)}</b><button data-act="nto-clear" aria-label="Scegli un'altra persona">${ICON.close}</button></div>`)(msgPeople().find(x => x.id === M.to) || {id: M.to, name: staffName(M.to) || "Collega"})
           : `<label class="acc-q to-q">${ICO.search}<input type="search" id="nToQ" placeholder="Cerca il collega" autocomplete="off" spellcheck="false" aria-label="Cerca il collega a cui scrivere"></label><ul class="to-res" id="nToRes"></ul>`}
       </div>
@@ -4092,7 +4097,8 @@ const heroToday = id => heroDay(id, todayStr());
    Per ora lo vede solo il responsabile, per provarlo. I turni cambiano solo quando la richiesta viene accettata. */
 /* cambio turno: il responsabile e i colleghi in prova (codici interni dell'elenco colleghi) */
 const CX_PROVA = new Set(["dpl7ebDUmcMRaKJwBhdw", "RX2EXh4TQFQXFPS38KG5", "lVJIk4h14J8U1HzoqIcW", "SULDNQPD6JySRL5PckAe"]);
-const NEWCX = () => isAdmin() || CX_PROVA.has(meId());
+/* cambio turno per tutti i colleghi con un profilo (non il PC del banco); CX_PROVA erano i primi a provarlo */
+const NEWCX = () => isAdmin() || !!meId();
 /* «Scambio manuale» con turni dei colleghi, ore diverse, suggeriti e cambi di reparto: per tutti quelli che hanno il cambio turno */
 const CX_NEW = () => NEWCX();
 const CX = {d: "", step: "home", sel: "", fin: false, al: "", tab: "col", fromOwn: false, mot: "", nota: "", at: "", dur: 60, own: null, ownTpl: null, busy: false, list: [], unsub: null, err: ""};
