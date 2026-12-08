@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Turni Arese</title>
-<!-- versione 2026.12.08-115 -->
+<!-- versione 2026.12.08-116 -->
 <meta name="description" content="Turni e agenda del reparto Telefonia &amp; Service, MediaWorld Arese">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)">
@@ -890,7 +890,7 @@ html,body{background:var(--bg);transition:background-color .2s}
 .cx-back{width:36px;height:36px;flex:none;border-radius:50%;border:0;background:var(--surface);display:grid;place-items:center;color:var(--ink);cursor:pointer}
 .cx-back svg{width:20px;height:20px}
 .cx-sh .sbody{padding:12px 20px 22px;gap:14px}
-.cx-sh .nw{white-space:nowrap}
+.cx-sh .nw,.cxm .nw,.cx-req .nw{white-space:nowrap}
 .cx-t{font-family:var(--f-head);font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:-.01em}
 .cx-cur{display:grid;grid-template-columns:4px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--surface)}
 .cx-cur::before{content:"";align-self:stretch;border-radius:4px;background:var(--tel)}
@@ -923,9 +923,10 @@ html,body{background:var(--bg);transition:background-color .2s}
 .cx-pp.sel{border-color:var(--tel);background:var(--tel-fill)}
 .cx-ok,.cx-wa{font-size:12px;font-weight:800;border-radius:999px;padding:4px 9px;white-space:nowrap}
 .cx-ok{background:#DCFCE7;color:#166534}.cx-wa{background:#FEF3C7;color:#92400E}
-.cx-sw{display:grid;gap:8px;padding:12px 14px;border-radius:16px;background:var(--surface)}
-.cx-sw .r{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;align-items:center}
-.cx-sw .r>b{font-size:14px;overflow:hidden;text-overflow:ellipsis}
+.cx-sw{display:grid;grid-template-columns:minmax(72px,max-content) minmax(0,1fr);gap:8px;padding:12px 14px;border-radius:16px;background:var(--surface)}
+.cx-sw .r{display:contents}
+.cx-sw .r>b{font-size:14px;overflow:hidden;text-overflow:ellipsis;align-self:center;max-width:45vw}
+.cx-sw .r>.ch{align-self:center}
 .cx-sw .ch{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
 .cx-sw s{color:var(--ink-3);text-decoration-thickness:2px;font-size:14px}
 .cx-sw svg{width:16px;height:16px;color:var(--ink-3);flex:none}
@@ -967,12 +968,14 @@ html,body{background:var(--bg);transition:background-color .2s}
 .cx-sg{font-style:normal;font:800 11px var(--f-body);letter-spacing:.04em;color:var(--tel-ink);background:var(--tel-fill);border-radius:6px;padding:2px 6px;margin-left:7px;vertical-align:2px;white-space:nowrap}
 .cx-hc.eq{background:#DCFCE7;color:#166534}
 .cx-fo.one{grid-column:1 / -1}
+@media (max-width:340px){.cx-fc .op{grid-template-columns:minmax(0,1fr)}}
 /* riposo */
 .cx-wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .cx-wd{display:grid;justify-items:center;gap:1px;padding:7px 0 6px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;min-width:0}
-.cx-wd small{font-size:11px;font-weight:700;color:var(--ink-2)}.cx-wd b{font-size:16px}.cx-wd i{font-style:normal;font-size:9.5px;font-weight:800;text-transform:uppercase;color:var(--ink-3);white-space:nowrap;overflow:hidden;max-width:100%}
+.cx-wd small{font-size:11px;font-weight:700;color:var(--ink-2)}.cx-wd b{font-size:16px}.cx-wd i{font-style:normal;font-size:9.5px;font-weight:800;text-transform:uppercase;color:var(--ink-3);white-space:nowrap;overflow:hidden;max-width:100%;display:grid;justify-items:center;align-content:center;min-height:2.3em;line-height:1.15}
 .cx-wd.on{background:#312E81;color:#E0E7FF;border-color:#818CF8;box-shadow:0 0 0 3px rgba(129,140,248,.25)}.cx-wd.on i,.cx-wd.on small{color:#C7D2FE}
 .cx-wd.td{border-style:dashed;color:var(--ink-2);cursor:default}.cx-wd.off{opacity:.4;cursor:default}
+@media (max-width:340px){.cx-wk{gap:3px}.cx-wd i{font-size:9px;text-transform:none;letter-spacing:0}}   /* telefono piccolo: «riposo», «questo» e gli orari stanno nella casella */
 .cx-pair{display:grid;grid-template-columns:22px 1fr;gap:9px;align-items:center;padding:10px 12px;border:0;border-radius:12px;background:var(--line-2);color:var(--ink);font:600 14px var(--f-body);text-align:left;cursor:pointer}
 .cx-pair .bx{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;font-weight:900;font-size:13px}
 .cx-pair.on .bx{background:#38BDF8;border-color:#38BDF8;color:#0B1220}
@@ -988,6 +991,10 @@ html,body{background:var(--bg);transition:background-color .2s}
 .cx-fc.cp .hd{grid-template-columns:30px minmax(0,1fr) auto}.cx-fc.cp .hd .av{width:30px;height:30px;font-size:11px}
 .cx-fc.cp .hd>div{display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:wrap}.cx-fc.cp .hd b{font-size:15px}.cx-fc.cp .hd .cx-t{font-size:13.5px}
 .cx-fc.cp .op{gap:6px}.cx-fc.cp .cx-fo{padding:6px 9px;border-radius:10px}.cx-fc.cp .cx-fo small{font-size:11px}.cx-fc.cp .cx-fo .cx-t{font-size:14px}
+@media (max-width:380px){.cx-fo .cx-t,.cx-fc.cp .cx-fo .cx-t{font-size:13px}}   /* telefoni stretti: gli orari di «Stesso inizio/Stessa fine» restano nel bottone */
+/* nei bottoni a metà larghezza le fasce vanno una sotto l'altra (senza il puntino in mezzo) */
+.cx-fc .cx-fo:not(.one) .cx-t{font-size:0}.cx-fc .cx-fo:not(.one) .cx-t .nw{display:block;font-size:14.5px}.cx-fc.cp .cx-fo:not(.one) .cx-t .nw{font-size:14px}
+@media (max-width:380px){.cx-fc .cx-fo:not(.one) .cx-t .nw,.cx-fc.cp .cx-fo:not(.one) .cx-t .nw{font-size:13px}}
 .cx-apb{display:grid;gap:10px;padding:14px;border-radius:18px;border:1.5px solid var(--line);background:var(--bg)}
 .cx-aph{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center}
 .cx-aph .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--tel-fill);color:var(--tel-ink)}
@@ -1126,6 +1133,7 @@ html.cx-lock,html.cx-lock body{overflow:hidden;overscroll-behavior:none}
 .cxm-seg button.on{background:#312E81;color:#E0E7FF}
 .cxm-fi{width:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink-2);display:grid;place-items:center;cursor:pointer}
 .cxm-fi svg{width:20px;height:20px}
+@media (max-width:340px){.cxm.card{padding:14px}.cxm-seg button{font-size:13.5px}.cxm-fi{width:42px}.cxm-tb{gap:6px}}
 .cxm-fi.opn{border-color:#818CF8}.cxm-fi.act{border-color:#818CF8;background:#312E81;color:#E0E7FF}
 .cxm-af{display:flex;align-items:center;gap:8px;justify-self:start;max-width:100%;padding:5px 6px 5px 12px;border-radius:999px;background:#312E81;color:#E0E7FF;font-weight:800;font-size:13.5px}
 .cxm-af span{min-width:0}
@@ -1138,7 +1146,7 @@ html.cx-lock,html.cx-lock body{overflow:hidden;overscroll-behavior:none}
 .cxm-row.new{border-color:#7DD3FC;box-shadow:0 0 0 3px rgba(125,211,252,.18)}
 .cxm-row .av{width:38px;height:38px}
 .cxm-row .nm{display:flex;align-items:center;gap:6px;min-width:0}
-.cxm-row .sb{display:flex;align-items:center;gap:7px;min-width:0;margin-top:3px}
+.cxm-row .sb{display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;min-width:0;margin-top:3px}
 .cxm-row .st{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10.5px;font-weight:800;color:#fff}.cxm-row .st.ok{background:#16A34A}.cxm-row .st.no{background:var(--ink-3)}
 .cxm-row b{font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.cxm-row .cx-k{font-size:10.5px;padding:3px 8px;flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .cxm-row small{color:var(--ink-2);font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -1860,7 +1868,7 @@ function qrSvg(text, color = "#0B1220", bg = "#FFFFFF") {
 if (typeof module !== "undefined") module.exports = { QRGEN, qrSvg };
 
 </script>
-<script src="firebase-config.js?v=2026.12.08-115"></script>
+<script src="firebase-config.js?v=2026.12.08-116"></script>
 <script>
 (() => {
 "use strict";
@@ -4123,7 +4131,7 @@ const cxMins = bl => (bl || []).reduce((t, b) => t + toMin(b.e) - toMin(b.s), 0)
 const cxSame = (a, b) => a.length === b.length && a.every((x, i) => x.s === b[i].s && x.e === b[i].e);
 const cxDur = m => m < 60 ? `${m} min` : hm(m);
 const cxRng = b => `<span class="nw">${fmtClock(b.s)} – ${fmtClock(b.e)}</span>`;
-const cxTxt = bl => bl && bl.length ? bl.map(cxRng).join(" · ") : "Riposo";
+const cxTxt = bl => bl && bl.length ? bl.map(cxRng).join("\u00a0· ") : "Riposo";   // il puntino resta in fondo alla riga, non da solo
 const cxPlainR = bl => bl && bl.length ? cxPlain(bl) : "a riposo";
 const cxPlain = bl => bl && bl.length ? bl.map(b => `${fmtClock(b.s)}–${fmtClock(b.e)}`).join(" · ") : "riposo";
 const cxGrpName = (k, bl, sid) => ({TLC: "Telefonia", HE: "Service", CASSE: "Casse e Centro servizi", TVPC: "TV e PC", ELETTRO: "Elettrodomestici"})[k]
@@ -4406,7 +4414,7 @@ const cxD2Any = mode => cxWeek().some(x => x.ok && (mode === "w" ? x.work : x.re
 /* mode "w": scegli un tuo giorno di lavoro che diventa riposo · mode "r": scegli un tuo giorno di riposo in cui lavori */
 function cxWeekHtml(mode){
   return `<div class="cx-wk">${cxWeek().map(x => { const me = x.d === CX.d, can = x.ok && (mode === "w" ? x.work : x.rest) && cxD2Ok(x.d), on = CX.d2 === x.d, dt = pd(x.d);
-    const tag = me ? "questo" : on ? (mode === "w" ? "riposo" : "lavori") : x.work ? `${cxHr(x.bl[0].s)}–${cxHr(x.bl[x.bl.length - 1].e)}` : "riposo";
+    const tag = me ? "questo" : on ? (mode === "w" ? "riposo" : "lavori") : x.work ? `<span>${cxHr(x.bl[0].s)}</span><span>${cxHr(x.bl[x.bl.length - 1].e)}</span>` : "riposo";
     return `<button type="button" class="cx-wd${me ? " td" : ""}${on ? " on" : ""}${can || me ? "" : " off"}" ${can ? `data-act="cx-d2" data-d="${x.d}"` : "disabled"}><small>${GS[dt.getDay()]}</small><b>${dt.getDate()}</b><i>${tag}</i></button>`; }).join("")}</div>`;
 }
 /* il cambio completo (uno o due giorni), da cui escono anteprima e richiesta */
