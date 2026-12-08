@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Turni Arese</title>
-<!-- versione 2026.12.08-111 -->
+<!-- versione 2026.12.08-112 -->
 <meta name="description" content="Turni e agenda del reparto Telefonia &amp; Service, MediaWorld Arese">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)">
@@ -1116,27 +1116,32 @@ html.cx-lock,html.cx-lock body{overflow:hidden;overscroll-behavior:none}
 .cx-done{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#DCFCE7;color:#14532D;font-weight:700;font-size:14.5px;line-height:1.3}
 .cx-done i{flex:none;width:24px;height:24px;border-radius:50%;background:#16A34A;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px}
 .cx-done.no{background:var(--surface);color:var(--ink-2)}.cx-done.no i{background:var(--ink-3)}
-.cx-m{gap:10px}
-.cx-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:var(--surface);border:1.5px solid var(--line)}
-.cx-seg button{border:0;border-radius:10px;padding:9px 0;font:inherit;font-weight:800;font-size:14.5px;background:transparent;color:var(--ink-2);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
+.cx-m{gap:10px;margin-bottom:0}
+.cx-m .comp-h span svg{color:var(--ink-3)}
+.cx-m.open .comp-h i{transform:rotate(90deg)}
+.cx-nb{font-style:normal;font-family:var(--f-body);font-size:12.5px;font-weight:800;background:#E5484D;color:#fff;border-radius:999px;padding:2px 9px}
+.cx-tb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:4px}
+.cx-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:var(--bg);border:1.5px solid var(--line)}
+.cx-seg button{border:0;border-radius:10px;padding:9px 2px;font:inherit;font-weight:800;font-size:14.5px;background:transparent;color:var(--ink-2);cursor:pointer;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cx-seg button.on{background:#312E81;color:#E0E7FF}
-.cx-seg em{font-style:normal;font-size:11.5px;font-weight:800;background:#E5484D;color:#fff;border-radius:999px;padding:1px 7px}
-.cx-fr{display:flex;gap:8px}
-.cx-fb{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink-2);font:inherit;font-weight:800;font-size:14.5px;cursor:pointer;min-width:0}
-.cx-fb span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cx-fb.act{border-color:#818CF8;background:#1E1B4B;color:#E0E7FF}.cx-fb.opn .ch{transform:rotate(180deg)}
-.cx-fx{flex:none;width:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink-2);font:inherit;font-weight:800;cursor:pointer}
-.cx-fp{display:grid;gap:8px;padding:12px;border-radius:16px;background:var(--surface);border:1.5px solid var(--line)}
-.cx-fp .cx-lbl{margin:2px 0 -2px}.cx-chs{display:flex;flex-wrap:wrap;gap:7px}.cx-chs small{opacity:.7;font-weight:800}
+.cx-fi{width:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink-2);display:grid;place-items:center;cursor:pointer}
+.cx-fi svg{width:20px;height:20px}
+.cx-fi.opn{border-color:#818CF8}.cx-fi.act{border-color:#818CF8;background:#312E81;color:#E0E7FF}
+.cx-af{display:flex;align-items:center;gap:8px;justify-self:start;max-width:100%;padding:5px 6px 5px 12px;border-radius:999px;background:#312E81;color:#E0E7FF;font-weight:800;font-size:13.5px}
+.cx-af span{min-width:0}
+.cx-af button{flex:none;width:24px;height:24px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:inherit;display:grid;place-items:center;cursor:pointer}.cx-af svg{width:13px;height:13px}
+.cx-fp{display:grid;gap:8px;padding:12px;border-radius:16px;background:var(--bg);border:1.5px solid var(--line);grid-template-columns:minmax(0,1fr)}
+.cx-fp .cx-lbl{margin:2px 0 -2px}.cx-chs{display:flex;flex-wrap:wrap;gap:7px;min-width:0}.cx-chs small{opacity:.7;font-weight:800}.cx-chs .cx-c{max-width:100%}
 .cx-dh{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin:6px 2px -2px}
-.cx-it{display:grid}
-.cx-row{display:grid;grid-template-columns:38px minmax(0,1fr) 14px;gap:10px;align-items:center;padding:10px 12px;border-radius:16px;background:var(--surface);border:1.5px solid var(--line);color:var(--ink);font:inherit;text-align:left;cursor:pointer;width:100%}
+.cx-it{display:grid;grid-template-columns:minmax(0,1fr)}
+.cx-row{display:grid;grid-template-columns:38px minmax(0,1fr) 14px;gap:10px;align-items:center;padding:10px 12px;border-radius:16px;background:var(--bg);border:1.5px solid var(--line);color:var(--ink);font:inherit;text-align:left;cursor:pointer;width:100%}
 .cx-row.new{border-color:#7DD3FC;box-shadow:0 0 0 3px rgba(125,211,252,.18)}
 .cx-row .av{width:38px;height:38px}
-.cx-row .nm{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
-.cx-row b{font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cx-row .cx-k{font-size:10.5px;padding:3px 8px}
-.cx-row small{display:block;color:var(--ink-2);font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cx-row small .ok{color:#16A34A}.cx-row small .no{color:var(--ink-3)}[data-ui="dark"] .cx-row small .ok{color:#4ADE80}
+.cx-row .nm{display:flex;align-items:center;gap:6px;min-width:0}
+.cx-row .sb{display:flex;align-items:center;gap:7px;min-width:0;margin-top:3px}
+.cx-row .st{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10.5px;font-weight:800;color:#fff}.cx-row .st.ok{background:#16A34A}.cx-row .st.no{background:var(--ink-3)}
+.cx-row b{font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.cx-row .cx-k{font-size:10.5px;padding:3px 8px;flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.cx-row small{color:var(--ink-2);font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .cx-row .chv{color:var(--ink-3);font-weight:800;transition:transform .15s}
 .cx-it.open .cx-row{border-radius:16px 16px 0 0;border-bottom-color:transparent;box-shadow:none}
 .cx-it.open .cx-row .chv{transform:rotate(90deg)}
@@ -1855,7 +1860,7 @@ function qrSvg(text, color = "#0B1220", bg = "#FFFFFF") {
 if (typeof module !== "undefined") module.exports = { QRGEN, qrSvg };
 
 </script>
-<script src="firebase-config.js?v=2026.12.08-111"></script>
+<script src="firebase-config.js?v=2026.12.08-112"></script>
 <script>
 (() => {
 "use strict";
@@ -4603,7 +4608,8 @@ function cxSubscribe(){
 }
 /* Messaggi del responsabile: i cambi turno in un elenco compatto (Nuove / Vecchie / Tutte), con filtri per reparto e giorno.
    Ogni richiesta è una riga; toccandola si apre la scheda completa con Accetta e Rifiuta (una alla volta) */
-const CXM = {tab: "new", open: "", filt: false, rep: "", day: ""};
+const CXM = {tab: "new", open: "", filt: false, rep: "", day: "", shut: false};
+const CXM_FLT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4 1.5v-7z"/></svg>`;
 const CXM_DAYS = [["", "Tutti"], ["oggi", "Oggi"], ["domani", "Domani"], ["sett", "Questa settimana"], ["pross", "Prossima settimana"]];
 const cxKindHtml = c => `<span class="cx-k${c.date2 || c.rest ? " rs" : c.kind === "scambio" ? "" : cxMins(c.to) > cxMins(c.from) ? " ot" : " pl"}">${c.date2 ? "Cambio riposo" : c.rest ? "Riposo" : c.kind === "scambio" ? "Scambio" : cxMins(c.to) > cxMins(c.from) ? "Straordinario" : "Cambio orari"}</span>`;
 /* reparto della richiesta: dove lavora di più chi la fa, quel giorno (o il suo reparto di solito) */
@@ -4636,17 +4642,18 @@ function cxAdminHtml(){
   const reps = {}; base.forEach(x => { reps[x.k] = reps[x.k] || {n: x.n, c: 0}; reps[x.k].c++; });
   const dayN = (CXM_DAYS.find(d => d[0] === CXM.day) || ["", ""])[1], act = [CXM.rep && reps[CXM.rep] ? reps[CXM.rep].n : CXM.rep ? "Reparto" : "", CXM.day ? dayN : ""].filter(Boolean).join(" · ");
   const row = x => { const c = x.c, o = CXM.open === c.id;
-    return `<div class="cx-it${o ? " open" : ""}"><button type="button" class="cx-row${isNew(x) ? " new" : ""}" data-act="cxm-open" data-id="${esc(c.id)}" aria-expanded="${o}">${cxAv(c.staffId)}<span class="tx"><span class="nm"><b>${esc(cxFirst(c.staffId))}</b>${cxKindHtml(c)}</span><small>${esc(x.n)}${c.status === "ok" ? ` · <span class="ok">✓ accettato</span>` : c.status === "no" ? ` · <span class="no">✕ rifiutato</span>` : ""}</small></span><span class="chv" aria-hidden="true">›</span></button>${o ? cxReqCard(c, true) : ""}</div>`; };
+    return `<div class="cx-it${o ? " open" : ""}"><button type="button" class="cx-row${isNew(x) ? " new" : ""}" data-act="cxm-open" data-id="${esc(c.id)}" aria-expanded="${o}">${cxAv(c.staffId)}<span class="tx"><span class="nm"><b>${esc(cxFirst(c.staffId))}</b>${c.status === "ok" ? `<i class="st ok" title="Accettato" aria-label="Accettato">✓</i>` : c.status === "no" ? `<i class="st no" title="Rifiutato" aria-label="Rifiutato">✕</i>` : ""}</span><span class="sb">${cxKindHtml(c)}<small>${esc(x.n)}</small></span></span><span class="chv" aria-hidden="true">›</span></button>${o ? cxReqCard(c, true) : ""}</div>`; };
   let body = "", last = "";
   L.forEach(x => { if (x.c.date !== last){ last = x.c.date; body += `<div class="cx-dh">${esc(capitalize(dateLong(x.c.date)))}</div>`; } body += row(x); });
   if (!L.length) body = `<p class="cx-note">${base.length ? "Nessuna richiesta con questi filtri." : CXM.tab === "new" ? "Nessuna richiesta da approvare." : "Nessuna richiesta nelle ultime due settimane."}</p>`;
-  const tab = (t, n) => `<button type="button" class="${CXM.tab === t ? "on" : ""}" data-act="cxm-tab" data-t="${t}">${n}${t === "new" && nNew ? `<em>${nNew}</em>` : ""}</button>`;
+  const tab = (t, n) => `<button type="button" class="${CXM.tab === t ? "on" : ""}" data-act="cxm-tab" data-t="${t}">${n}</button>`;
   const panel = CXM.filt ? `<div class="cx-fp"><span class="cx-lbl">Reparto</span><div class="cx-chs"><button type="button" class="cx-c${CXM.rep ? "" : " on"}" data-act="cxm-rep" data-k="">Tutti</button>${Object.entries(reps).sort((a, b) => b[1].c - a[1].c).map(([k, r]) => `<button type="button" class="cx-c${CXM.rep === k ? " on" : ""}" data-act="cxm-rep" data-k="${esc(k)}">${esc(r.n)} <small>${r.c}</small></button>`).join("")}</div>
       <span class="cx-lbl">Giorno</span><div class="cx-chs">${CXM_DAYS.map(([k, n]) => `<button type="button" class="cx-c${CXM.day === k ? " on" : ""}" data-act="cxm-day" data-k="${k}">${n}</button>`).join("")}</div></div>` : "";
-  return `<section class="cx-sec cx-m"><h2>Cambi turno</h2>
-    <div class="cx-seg">${tab("new", "Nuove")}${tab("old", "Vecchie")}${tab("all", "Tutte")}</div>
-    <div class="cx-fr"><button type="button" class="cx-fb${act ? " act" : ""}${CXM.filt ? " opn" : ""}" data-act="cxm-filt" aria-expanded="${CXM.filt}"><span>${act ? esc(act) : "Filtra"}</span><span class="ch" aria-hidden="true">▾</span></button>${act ? `<button type="button" class="cx-fx" data-act="cxm-clr" aria-label="Togli i filtri">✕</button>` : ""}</div>
-    ${panel}${body}</section>`;
+  /* una sola scheda, come «Scrivi ai colleghi»: la barra apre e chiude tutto; dentro, schede e filtro sulla stessa riga */
+  return `<section class="card cx-sec cx-m${CXM.shut ? "" : " open"}"><button type="button" class="comp-h" data-act="cxm-shut" aria-expanded="${!CXM.shut}"><span>${CX_IC.sw}Cambi turno</span>${nNew ? `<em class="cx-nb">${nNew}</em>` : ""}<i aria-hidden="true">${ICO.chev}</i></button>
+    ${CXM.shut ? "" : `<div class="cx-tb"><div class="cx-seg">${tab("new", "Nuove")}${tab("old", "Vecchie")}${tab("all", "Tutte")}</div><button type="button" class="cx-fi${act ? " act" : ""}${CXM.filt ? " opn" : ""}" data-act="cxm-filt" aria-expanded="${CXM.filt}" aria-label="Filtra per reparto e giorno">${CXM_FLT}</button></div>
+    ${act ? `<div class="cx-af"><span>${esc(act)}</span><button type="button" data-act="cxm-clr" aria-label="Togli i filtri">${CX_IC.x}</button></div>` : ""}
+    ${panel}${body}`}</section>`;
 }
 /* ridisegna solo la sezione dei cambi turno, senza ricaricare la pagina */
 function cxMsgRender(){ const el = $(".cx-sec.cx-m"); if (el) el.outerHTML = cxAdminHtml(); else if (ROUTE === "msg") renderMsg(); }
@@ -4734,6 +4741,7 @@ async function cxAct(act, el){
   if (act === "cx-delrow"){ CX.own.splice(+el.dataset.i, 1); return cxRender(); }
   if (act === "cx-send") return cxSend();
   if (act === "cx-withdraw"){ if (!armed(el)) return; try { await S.db.doc("cambi/" + el.dataset.id).delete(); toast("Richiesta ritirata"); cxRender(); } catch (e) { writeErr(e); } return; }
+  if (act === "cxm-shut"){ CXM.shut = !CXM.shut; return cxMsgRender(); }
   if (act === "cxm-tab"){ CXM.tab = el.dataset.t; CXM.open = ""; return cxMsgRender(); }
   if (act === "cxm-open"){ CXM.open = CXM.open === el.dataset.id ? "" : el.dataset.id; return cxMsgRender(); }
   if (act === "cxm-filt"){ CXM.filt = !CXM.filt; return cxMsgRender(); }
