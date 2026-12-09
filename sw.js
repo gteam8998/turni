@@ -1,9 +1,10 @@
 /* Service worker: tiene in memoria l'app per aprirla subito, anche con rete scarsa.
    I dati (Firebase) passano sempre da internet; il lettore dei PDF (lib/pdfjs) resta sul telefono dopo il primo uso. */
-const CACHE = "turni-2026.12.09-118";
+const CACHE = "turni-2026.12.09-119";
 const LIBS = "turni-libs-1";              // non cambia a ogni versione: le librerie restano
-const SHELL = ["./", "manifest.webmanifest", "icons/logo-192.png", "icons/logo-512.png"];
-self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
+const SHELL = ["./", "firebase-config.js", "manifest.webmanifest", "icons/logo-192.png", "icons/logo-512.png"];
+/* «reload»: all'installazione di una versione nuova prendo la pagina fresca da GitHub, mai una copia vecchia */
+self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: "reload"})))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== LIBS).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
@@ -20,17 +21,13 @@ self.addEventListener("fetch", e => {
     })));
     return;
   }
-  if (e.request.mode === "navigate" || u.pathname.endsWith("firebase-config.js") || u.pathname.endsWith("manifest.webmanifest")){     // pagina, configurazione e manifest: sempre dalla rete
-    /* cache: "no-cache" = chiedo sempre a GitHub se c'è una versione nuova (senza, il telefono teneva la vecchia fino a 10 minuti) */
+  if (e.request.mode === "navigate" || u.pathname.endsWith("firebase-config.js") || u.pathname.endsWith("manifest.webmanifest")){
+    /* apro subito la copia sul telefono e intanto chiedo a GitHub quella nuova (la uso dalla volta dopo).
+       Le versioni nuove arrivano comunque subito: il service worker nuovo si installa e l'app si ricarica da sola una volta. */
     const key = e.request.mode === "navigate" ? "./" : e.request;
-    const net = fetch(e.request, {cache: "no-cache"}).then(r => { if (r.ok){ const c = r.clone(); e.waitUntil(caches.open(CACHE).then(x => x.put(key, c))); } return r; });
-    const old = () => caches.match(key, {ignoreSearch: true});
-    /* con rete lenta non resto ad aspettare: dopo 2,5 secondi apro la copia sul telefono (le versioni nuove arrivano comunque con l'aggiornamento automatico) */
-    e.respondWith(new Promise(res => {
-      let done = false; const go = r => { if (!done && r){ done = true; res(r); } };
-      const t = setTimeout(() => old().then(go), 2500);
-      net.then(r => { clearTimeout(t); go(r); }).catch(() => { clearTimeout(t); old().then(r => r ? go(r) : go(Response.error())); });
-    }));
+    const net = fetch(e.request, {cache: "no-cache"}).then(r => { if (r.ok){ const c = r.clone(); return caches.open(CACHE).then(x => x.put(key, c)).then(() => r, () => r); } return r; });
+    e.waitUntil(net.catch(() => {}));
+    e.respondWith(caches.match(key, {ignoreSearch: true}).then(hit => hit || net).catch(() => net));
     return;
   }
   e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(r => { if (r.ok){ const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); } return r; })));

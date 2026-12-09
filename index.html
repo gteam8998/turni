@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Turni Arese</title>
-<!-- versione 2026.12.09-118 -->
+<!-- versione 2026.12.09-119 -->
 <meta name="description" content="Turni e agenda del reparto Telefonia &amp; Service, MediaWorld Arese">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)">
@@ -1120,6 +1120,7 @@ html.cx-lock,html.cx-lock body{overflow:hidden;overscroll-behavior:none}
 .cx-btns .btn{min-height:50px;border-radius:14px}
 .cx-btns .btn.armed{background:#DC2626;border-color:#DC2626;color:#fff}
 .btn.cx-acc{background:#16A34A;border-color:#16A34A;color:#fff}
+.cx-btns .btn.cx-force{font-size:14px;line-height:1.2;white-space:normal}.cx-btns .btn.cx-force.armed{background:#16A34A!important;border-color:#16A34A!important;color:#fff!important}
 .cx-done{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#DCFCE7;color:#14532D;font-weight:700;font-size:14.5px;line-height:1.3}
 .cx-done i{flex:none;width:24px;height:24px;border-radius:50%;background:#16A34A;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px}
 .cx-done.no{background:var(--surface);color:var(--ink-2)}.cx-done.no i{background:var(--ink-3)}
@@ -1877,7 +1878,7 @@ function qrSvg(text, color = "#0B1220", bg = "#FFFFFF") {
 if (typeof module !== "undefined") module.exports = { QRGEN, qrSvg };
 
 </script>
-<script src="firebase-config.js?v=2026.12.09-118"></script>
+<script src="firebase-config.js?v=2026.12.09-119"></script>
 <script>
 (() => {
 "use strict";
@@ -2008,10 +2009,16 @@ const sorted = bl => (bl || []).slice().sort((a, b) => toMin(a.s) - toMin(b.s));
    "Di solito" è solo un suggerimento calcolato dagli ultimi turni. */
 S.usual = {}; S.hist = {};
 /* storico degli ultimi 90 giorni, letto una volta, per il suggerimento "di solito" */
+/* storico dei turni (90 giorni indietro, 30 avanti): serve per «di solito» e per le ore simili nei cambi.
+   Resta sul telefono: lo riscarico al massimo ogni 12 ore e quando cambia il giorno */
 async function loadHist(){
   if (!S.db) return;
-  try { const t = todayStr(); const r = await S.db.collection("shifts").where("date", ">=", addDays(t, -90)).where("date", "<=", addDays(t, 30)).get();
-    S.hist = {}; r.docs.forEach(d => S.hist[d.id] = d.data()); computeUsual(); renderShifts(); if (ROUTE === "me") renderMe(); else if (ROUTE === "set") refreshSet(); } catch {}
+  const key = locKey("hist"), t = todayStr(), a = addDays(t, -90), b = addDays(t, 30);
+  const use = docs => { S.hist = {}; Object.entries(docs || {}).forEach(([id, d]) => { if (id >= a && id <= b) S.hist[id] = d; }); computeUsual(); renderShifts(); if (ROUTE === "me") renderMe(); else if (ROUTE === "set") refreshSet(); };
+  const loc = await LOC.get(key);
+  if (loc && loc.docs && loc.day === t && Date.now() - loc.at < LOC_FULL){ try { use(loc.docs); } catch {} return; }
+  try { const r = await S.db.collection("shifts").where("date", ">=", a).where("date", "<=", b).get();
+    const docs = {}; r.docs.forEach(d => docs[d.id] = d.data()); use(docs); LOC.set(key, {at: Date.now(), day: t, docs}); } catch {}
 }
 function computeUsual(){
   const m = {}, alt = {};
@@ -3585,17 +3592,57 @@ const themeBtn = () => {
 const gearBtn = () => `<button class="round desk-only" data-act="nav" data-to="set" aria-label="Impostazioni" title="Impostazioni">${ICO.gear}</button>`;
 const msgBtn = () => { if (isBanco()) return ""; const n = msgUnread(); return `<button class="round desk-only msg-btn" data-act="nav" data-to="msg" aria-label="Messaggi${n ? `, ${n} da leggere` : ""}" title="Messaggi">${ICO.msg}${n ? `<em class="mbadge">${n > 9 ? "9+" : n}</em>` : ""}</button>`; };
 
+/* ---------- archivio sul telefono (IndexedDB): foto profilo e storico dei turni, per non riscaricarli a ogni apertura ---------- */
+/* se il telefono non risponde entro 1,5 secondi faccio come prima: scarico tutto da Firebase */
+const LOC = (() => {
+  let dbp = null;
+  const open = () => dbp || (dbp = new Promise((res, rej) => { try { const r = indexedDB.open("turni-locale", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error("blocked")); } catch (e) { rej(e); } }));
+  const run = (mode, fn) => open().then(db => new Promise((res, rej) => { const t = db.transaction("kv", mode), q = fn(t.objectStore("kv")); t.oncomplete = () => res(q ? q.result : undefined); t.onerror = t.onabort = () => rej(t.error); }));
+  const late = (p, v) => Promise.race([p, new Promise(r => setTimeout(() => r(v), 1500))]);
+  return {
+    get: k => late(run("readonly", st => st.get(k)).catch(() => null), null),
+    set: (k, v) => run("readwrite", st => st.put(v, k)).then(() => true, () => false),
+    del: k => run("readwrite", st => st.delete(k)).then(() => true, () => false)
+  };
+})();
+const LOC_FULL = 12 * 3600e3;                         // ogni 12 ore riscarico tutto (così mi accorgo anche delle foto tolte)
+const locKey = k => k + "-" + (SES.user ? SES.user.uid : "");
+
 /* ---------- foto profilo ---------- */
-function subscribeAvatars(){
-  S.db.collection("avatars").onSnapshot(s => {
-    if (s.metadata.fromCache && !s.docs.length) return;
-    S.avatarsLoaded = true; S.avatars = {}; s.docs.forEach(d => { const v = d.data(); if (v && okImg(v.img)) S.avatars[d.id] = v.img; });
-    const mine = meId() && S.avatars[meId()];
-    if (mine && (P.themeAfterAvatar || (getMode() === "custom" && (getCustom() || {}).src !== mine.length + ":" + mine.slice(-24)))){ const first = P.themeAfterAvatar; P.themeAfterAvatar = false; themeFromAvatar(mine, first); }
-    if (!mine && meId() && getMode() === "custom" && SES.member && !(s.metadata && s.metadata.fromCache)) setMode("light");   // solo se so chi sono: prima le foto possono arrivare prima dei nomi
-    if (ROUTE === "me") renderMe(); else if (ROUTE === "set" && !typingIn("#scr-set")) renderSet(); else if (ROUTE === "agenda") renderShifts();
+/* mostro le foto: «live» = arrivate adesso da Firebase (non dalla copia sul telefono) */
+function avApply(map, live){
+  S.avatarsLoaded = true; S.avatars = {}; Object.entries(map).forEach(([id, v]) => { if (v && okImg(v.img)) S.avatars[id] = v.img; });
+  const mine = meId() && S.avatars[meId()];
+  if (mine && (P.themeAfterAvatar || (getMode() === "custom" && (getCustom() || {}).src !== mine.length + ":" + mine.slice(-24)))){ const first = P.themeAfterAvatar; P.themeAfterAvatar = false; themeFromAvatar(mine, first); }
+  if (!mine && meId() && getMode() === "custom" && SES.member && live) setMode("light");   // solo se so chi sono: prima le foto possono arrivare prima dei nomi
+  if (ROUTE === "me") renderMe(); else if (ROUTE === "set" && !typingIn("#scr-set")) renderSet(); else if (ROUTE === "agenda") renderShifts();
+}
+/* le foto restano sul telefono: a ogni apertura scarico solo quelle nuove o cambiate; tutte, al massimo ogni 12 ore */
+async function subscribeAvatars(){
+  const key = locKey("av"), loc = await LOC.get(key);
+  const map = loc && loc.map && typeof loc.map === "object" ? loc.map : {};
+  let full = loc && loc.full || 0;
+  const since = Object.values(map).reduce((m, v) => v && typeof v.at === "string" && v.at > m ? v.at : m, "");
+  if (Object.keys(map).length) avApply(map, false);
+  if (!full || Date.now() - full > LOC_FULL || !since){
+    S.db.collection("avatars").onSnapshot(s => {
+      if (s.metadata.fromCache && !s.docs.length) return;
+      const live = !(s.metadata && s.metadata.fromCache);
+      Object.keys(map).forEach(k => delete map[k]);
+      s.docs.forEach(d => { const v = d.data(); if (v && okImg(v.img)) map[d.id] = {img: v.img, at: typeof v.at === "string" ? v.at : ""}; });
+      avApply(map, live);
+      if (live){ if (!full || Date.now() - full > LOC_FULL) full = Date.now(); LOC.set(key, {full, map}); }
+    }, () => {});
+    return;
+  }
+  S.db.collection("avatars").where("at", ">", since).onSnapshot(s => {
+    let ch = false;
+    s.docs.forEach(d => { const v = d.data(); if (v && okImg(v.img)){ map[d.id] = {img: v.img, at: typeof v.at === "string" ? v.at : ""}; ch = true; } });
+    if (ch){ avApply(map, true); LOC.set(key, {full, map}); }
   }, () => {});
 }
+/* foto tolta da questo telefono: la tolgo anche dalla copia */
+async function avForget(id){ const key = locKey("av"), loc = await LOC.get(key); if (loc && loc.map && loc.map[id]){ delete loc.map[id]; await LOC.set(key, loc); } }
 /* contenuto del cerchietto: la foto se c'è, altrimenti le iniziali */
 /* foto profilo: accetto solo un'immagine vera (jpeg, png o webp in base64 pulito); qualunque altra cosa è ignorata, così una «foto» truccata non può far girare codice */
 const okImg = v => typeof v === "string" && v.length < 2e6 && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+\/]+={0,2}$/.test(v);
@@ -4719,9 +4766,9 @@ function cxReqCard(c, inRow){
       ${cxPlanRows(c)}
       ${cxCardMot(c)}
       ${c.withId && c.withOk ? `<p class="cx-mate"><i>✓</i>${esc(cxFirst(c.withId))} è d'accordo${c.withAt ? ` · ${esc(new Date(c.withAt).toLocaleString("it-IT", {weekday: "short", hour: "2-digit", minute: "2-digit"}))}` : ""}</p>` : ""}
-      ${cxAsksMate(c) && c.withId !== meId() ? `<p class="cx-mate cxm-cw"><i>…</i>Aspetta la risposta di ${esc(cxFirst(c.withId))}: se dice sì, qui trovi Accetta</p><div class="cx-btns"><button class="btn" data-act="cx-no" data-id="${esc(c.id)}" data-confirm="Sì, rifiuta">Rifiuta</button></div>`
+      ${cxAsksMate(c) && c.withId !== meId() ? `<p class="cx-mate cxm-cw"><i>…</i>Aspetta la risposta di ${esc(cxFirst(c.withId))}</p><div class="cx-btns"><button class="btn" data-act="cx-no" data-id="${esc(c.id)}" data-confirm="Sì, rifiuta">Rifiuta</button><button class="btn cx-force" data-act="cx-ok" data-force="1" data-id="${esc(c.id)}" data-confirm="Sì, accetta">Accetta senza aspettare</button></div>`
         : c.status === "attesa" || cxAsksMate(c) ? `<div class="cx-btns"><button class="btn" data-act="cx-no" data-id="${esc(c.id)}" data-confirm="Sì, rifiuta">Rifiuta</button><button class="btn cx-acc" data-act="cx-ok" data-id="${esc(c.id)}">Accetta</button></div>`
-        : `<div class="cx-done${c.status === "no" ? " no" : ""}"><i>${c.status === "ok" ? "✓" : "✕"}</i><span>${c.status === "ok" ? "Accettato: turni aggiornati e conferma inviata" : c.withOk === false ? `Rifiutato da ${esc(cxFirst(c.withId))}: è rimasto tutto com'era` : "Rifiutato: è rimasto tutto com'era"}</span></div>`}</div>`;
+        : `<div class="cx-done${c.status === "no" ? " no" : ""}"><i>${c.status === "ok" ? "✓" : "✕"}</i><span>${c.status === "ok" ? (c.senzaRisposta ? `Accettato senza la risposta di ${esc(cxFirst(c.withId))}: turni aggiornati e conferma inviata` : "Accettato: turni aggiornati e conferma inviata") : c.withOk === false ? `Rifiutato da ${esc(cxFirst(c.withId))}: è rimasto tutto com'era` : "Rifiutato: è rimasto tutto com'era"}</span></div>`}</div>`;
 }
 function cxAdminHtml(){
   if (!NEWCX() || !isAdmin()) return "";
@@ -4789,15 +4836,15 @@ async function cxSelf(doc){
   } catch (e) { CX.busy = false; cxRender(); return writeErr(e); }
   CX.busy = false; cxClose(); toast(doc.withId ? `Fatto: scambio con ${cxFirst(doc.withId)}` : "Fatto: turno aggiornato");
 }
-async function cxDecide(id, ok, btn){
+async function cxDecide(id, ok, btn, force){
   const c = CX.list.find(x => x.id === id); if (!c || !["attesa", "collega"].includes(c.status) || !isAdmin() || !needDb()) return;
-  if (ok && c.status === "collega" && c.withId !== meId()) return toast(`Prima deve rispondere ${cxFirst(c.withId)}`);
+  if (ok && c.status === "collega" && c.withId !== meId() && !force) return toast(`Prima deve rispondere ${cxFirst(c.withId)}`);
   if (btn) btn.disabled = true;
   try {
     /* i turni di quel giorno non devono essere cambiati nel frattempo */
     if (ok && !(await cxApply(c))){ if (btn) btn.disabled = false; return toast("Nel frattempo i turni di quel giorno sono cambiati: rifiuta e chiedi di rifare la richiesta"); }
     const at = new Date().toISOString();
-    await S.db.doc("cambi/" + id).update({status: ok ? "ok" : "no", decisoAt: at, ...(c.status === "collega" && c.withId === meId() ? {withOk: ok, withAt: at} : {})});
+    await S.db.doc("cambi/" + id).update({status: ok ? "ok" : "no", decisoAt: at, ...(c.status === "collega" && c.withId === meId() ? {withOk: ok, withAt: at} : ok && c.status === "collega" ? {senzaRisposta: true} : {})});
     const to = ok || c.withOk ? [c.staffId, c.withId].filter(Boolean) : [c.staffId], day = capitalize(dateLong(c.date));
     const title = ok ? "Cambio turno accettato" : "Cambio turno non accettato";
     const body = ok ? cxBody(c) : `${day}${c.date2 ? " e " + dateLong(c.date2) : ""}: resta tutto com'era.`;
@@ -4844,7 +4891,7 @@ async function cxAct(act, el){
   if (act === "cxm-rep"){ CXM.rep = el.dataset.k; CXM.open = ""; return cxMsgRender(); }
   if (act === "cxm-day"){ CXM.day = el.dataset.k; CXM.open = ""; return cxMsgRender(); }
   if (act === "cxm-clr"){ CXM.rep = CXM.day = ""; CXM.filt = false; CXM.open = ""; return cxMsgRender(); }
-  if (act === "cx-ok") return cxDecide(el.dataset.id, true, el);
+  if (act === "cx-ok"){ if (el.dataset.force && !armed(el)) return; return cxDecide(el.dataset.id, true, el, !!el.dataset.force); }
   if (act === "cx-no"){ if (!armed(el)) return; return cxDecide(el.dataset.id, false, el); }
 }
 
@@ -5497,7 +5544,7 @@ function startSession(u, data){
   if (SES.memberUnsub) SES.memberUnsub();
   SES.memberUnsub = S.db.doc("members/" + u.uid).onSnapshot(s => {
     if (!SES.member || (s.metadata && s.metadata.fromCache)) return;
-    if (!s.exists){ try { localStorage.removeItem("turni-me-" + u.uid); localStorage.removeItem("turni-snap-" + u.uid); } catch {} toast("Il tuo accesso è stato azzerato."); return setTimeout(logout, 1500); }
+    if (!s.exists){ try { localStorage.removeItem("turni-me-" + u.uid); localStorage.removeItem("turni-snap-" + u.uid); } catch {} LOC.del("av-" + u.uid); LOC.del("hist-" + u.uid); toast("Il tuo accesso è stato azzerato."); return setTimeout(logout, 1500); }
     const d = s.data();
     /* ruolo o nome cambiati dal responsabile: riapro con quelli nuovi */
     if (d.role !== SES.member.role || (d.staffId || "") !== SES.staffId){ lsPut("turni-me-" + u.uid, {role: d.role, staffId: d.staffId || ""}); if (!uploadActive()) location.reload(); }
@@ -5507,7 +5554,7 @@ function startSession(u, data){
 /* controllo dal server il membro aperto dalla memoria del telefono (se la rete c'è) */
 async function verifyMember(u){
   try { const m = await BK.db.doc("members/" + u.uid).getServer();
-    if (!m.exists){ try { localStorage.removeItem("turni-me-" + u.uid); localStorage.removeItem("turni-snap-" + u.uid); } catch {} try { await BK.auth.signOut(); } catch {} location.reload(); }
+    if (!m.exists){ try { localStorage.removeItem("turni-me-" + u.uid); localStorage.removeItem("turni-snap-" + u.uid); } catch {} LOC.del("av-" + u.uid); LOC.del("hist-" + u.uid); try { await BK.auth.signOut(); } catch {} location.reload(); }
   } catch {}
 }
 /* ultima copia di nomi e turni della mia area: la mostro subito all'apertura, poi arrivano quelli aggiornati */
@@ -5639,7 +5686,7 @@ document.addEventListener("click", async e => {
   if (act === "lg-mode"){ LG.mode = el.dataset.m; LG.err = ""; renderLogin(); const f = $("#lgName") || $("#lgCode"); f && f.focus(); return; }
   if (act === "lg-eye"){ LG.show = !LG.show; ["lgPw", "lgPw2"].forEach(id => { const f = $("#" + id); if (f) f.type = LG.show ? "text" : "password"; }); document.querySelectorAll('[data-act="lg-eye"]').forEach(b => { b.setAttribute("aria-pressed", LG.show); b.setAttribute("aria-label", (LG.show ? "Nascondi" : "Mostra") + " la password"); }); return; }
   if (act === "logout") return logout();
-  if (act === "avatar-del"){ if (!armed(el) || !needDb() || !meId()) return; try { await S.db.doc("avatars/" + meId()).delete(); delete S.avatars[meId()]; toast("Foto tolta"); renderSet(); } catch (er) { writeErr(er); } return; }
+  if (act === "avatar-del"){ if (!armed(el) || !needDb() || !meId()) return; try { await S.db.doc("avatars/" + meId()).delete(); delete S.avatars[meId()]; avForget(meId()); toast("Foto tolta"); renderSet(); } catch (er) { writeErr(er); } return; }
   if (act && act.startsWith("adm-")) return adminAct(act, el);
   if (act === "me-wprev" || act === "me-wnext"){ P.week = addDays(P.week, act === "me-wnext" ? 7 : -7); subscribeMe(); return renderMe(); }
   if (act === "me-wtoday"){ P.week = monday(todayStr()); subscribeMe(); return renderMe(); }
