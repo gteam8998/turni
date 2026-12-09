@@ -1,6 +1,6 @@
 /* Service worker: tiene in memoria l'app per aprirla subito, anche con rete scarsa.
    I dati (Firebase) passano sempre da internet; il lettore dei PDF (lib/pdfjs) resta sul telefono dopo il primo uso. */
-const CACHE = "turni-2026.12.09-119";
+const CACHE = "turni-2026.12.09-120";
 const LIBS = "turni-libs-1";              // non cambia a ogni versione: le librerie restano
 const SHELL = ["./", "firebase-config.js", "manifest.webmanifest", "icons/logo-192.png", "icons/logo-512.png"];
 /* «reload»: all'installazione di una versione nuova prendo la pagina fresca da GitHub, mai una copia vecchia */
