@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Turni Arese</title>
-<!-- versione 2026.12.09-117 -->
+<!-- versione 2026.12.09-118 -->
 <meta name="description" content="Turni e agenda del reparto Telefonia &amp; Service, MediaWorld Arese">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)">
@@ -1877,7 +1877,7 @@ function qrSvg(text, color = "#0B1220", bg = "#FFFFFF") {
 if (typeof module !== "undefined") module.exports = { QRGEN, qrSvg };
 
 </script>
-<script src="firebase-config.js?v=2026.12.09-117"></script>
+<script src="firebase-config.js?v=2026.12.09-118"></script>
 <script>
 (() => {
 "use strict";
@@ -4333,7 +4333,7 @@ function cxHomeHtml(){
       ${mine.length && CX_REST() ? opt("cx-rest", CX_IC.rest, "Mi metto a riposo", "Chi ti copre, o in quale tuo giorno di riposo lavori") : ""}
     </div>`}
     ${(() => { if (mine.length) return ""; const dp = cxDept(CX.d, id); return dp.list.length ? `<span class="cx-lbl">Chi lavora in ${esc(cxGrpName(dp.k, [], id))} quel giorno</span>${cxDayTl(dp, null, true)}` : ""; })()}
-    <p class="cx-note">${isAdmin() ? "I tuoi cambi valgono subito: se scambi con un collega, gli arriva un avviso." : `Il cambio diventa valido solo quando ${esc(M.boss || "il responsabile")} lo accetta. Se coinvolge un collega, prima risponde lui: gli arriva un avviso sul telefono.`}</p></div>`;
+    <p class="cx-note">${isAdmin() ? "I tuoi cambi valgono subito: se scambi con un collega, gli arriva un avviso." : `Il cambio diventa valido solo quando ${esc(M.boss || "il responsabile")} lo accetta. Se il collega usa l'app, prima risponde lui.`}</p></div>`;
 }
 function cxSwapRows(c){
   return `<div class="cx-sw">
@@ -4620,8 +4620,10 @@ async function cxSend(){
     }
   }
   if (!CX.mot && !isAdmin()) return toast("Scegli il motivo");
-  doc = {uid: SES.user.uid, staffId: id, name: st ? (st.full || st.name) : "", date: CX.d, ...doc, mot: CX.mot, nota: CX.nota.trim().slice(0, 120), ...(CX.at && CX.mot === "Appuntamento" ? {appt: CX.at} : {}), status: doc.withId && !isAdmin() ? "collega" : "attesa", at: new Date().toISOString()};
   CX.busy = true; cxRender();
+  /* prima risponde il collega solo se ha già fatto l'accesso all'app; altrimenti decide subito il responsabile, come prima */
+  const mateApp = !!doc.withId && !isAdmin() && await cxHasApp(doc.withId);
+  doc = {uid: SES.user.uid, staffId: id, name: st ? (st.full || st.name) : "", date: CX.d, ...doc, mot: CX.mot, nota: CX.nota.trim().slice(0, 120), ...(CX.at && CX.mot === "Appuntamento" ? {appt: CX.at} : {}), status: mateApp ? "collega" : "attesa", at: new Date().toISOString()};
   if (isAdmin()) return cxSelf(doc);
   let ref; try { ref = await S.db.collection("cambi").add(doc); }
   catch (e) { CX.busy = false; cxRender(); return toast(e && e.code === "permission-denied" ? "Manca la regola dei cambi turno su Firebase: guarda LEGGIMI, punto «Cambi turno»." : "Non riesco a inviare la richiesta: controlla la connessione"); }
@@ -4635,6 +4637,19 @@ async function cxSend(){
   }
   cxNotifyBoss("Richiesta di cambio turno", body);
   CX.busy = false; cxClose(); toast(`Richiesta inviata a ${M.boss || "Gerti"}`);
+}
+/* il collega ha già fatto l'accesso all'app? Quando si registra l'app salva logins/<nome e cognome> con il suo codice */
+const CX_APP = new Set();
+async function cxHasApp(sid){
+  if (CX_APP.has(sid)) return true;
+  const st = staffById(sid), full = st ? (st.full || st.name || "") : "";
+  try {
+    for (const sl of [...new Set([slugOf(full), slugOf(words(full).reverse().join(" "))])].filter(Boolean)){
+      const d = await S.db.doc("logins/" + sl).get();
+      if (d.exists && (d.data() || {}).staffId === sid){ CX_APP.add(sid); return true; }
+    }
+  } catch {}
+  return false;
 }
 /* «ti chiede di scambiare mercoledì 16 dicembre» (frase per il collega coinvolto) */
 function cxAskTxt(c){

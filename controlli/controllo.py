@@ -12,7 +12,7 @@ per collega, responsabile e PC del banco, compresi gli altri giorni aperti con l
 Uso (dalla cartella del repository):  python3 controlli/controllo.py --out /percorso/cartella-report
 Scrive report.json, report.md e le schermate. Non tocca i dati veri: i nomi sono inventati.
 """
-import argparse, json, os, shutil, socket, sys, tempfile, threading, time, http.server, functools, datetime, re
+import argparse, json, os, shutil, socket, sys, tempfile, threading, time, http.server, functools, datetime, re, unicodedata
 
 try:
     from zoneinfo import ZoneInfo
@@ -43,15 +43,25 @@ PATTERNS = [  # turni che si alternano: liste di (inizio, fine, reparto, sigla a
     [("07:00", "13:00", "alt", "TV")],
 ]
 
+def slug(s):
+    """come slugOf() dell'app: il nome con cui si cerca l'accesso (logins/…)"""
+    s = unicodedata.normalize("NFD", str(s or "").lower())
+    s = re.sub(r"[\u0300-\u036f]", "", s); s = re.sub(r"[^a-z0-9 ]", " ", s); s = re.sub(r"\s+", " ", s).strip()
+    return s.replace(" ", "-")[:40]
+
+def account(db, users, sid, role="user", uid=None):
+    """accesso di prova per un collega, salvato come lo salva l'app quando si registra"""
+    uid = uid or f"u-{sid}"; email = f"{uid}@prova.test"
+    db[f"members/{uid}"] = {"role": role, "staffId": sid, "at": "2026-01-01T00:00:00Z"}; users[email] = {"pw": "prova123", "uid": uid}
+    if sid: db[f"logins/{slug(db.get(f'staff/{sid}', {}).get('full', sid))}"] = {"staffId": sid, "email": email, "uid": uid}
+
 def seed(today):
     db = {"setup/state": {"admin": "u-adm", "at": "2026-01-01T00:00:00Z"}}
     for i, (sid, n, c, h) in enumerate(STAFF):
         db[f"staff/{sid}"] = {"name": n, "full": f"{n} {c}", "cognome": c, "order": i, "contratto": h}
     users = {}
     for uid, sid, role in [("u-adm", "adm", "admin"), ("u-usr", "usr", "user"), ("u-pc", "", "banco")]:
-        db[f"members/{uid}"] = {"role": role, "staffId": sid, "at": "2026-01-01T00:00:00Z"}
-        email = f"{uid}@prova.test"; users[email] = {"pw": "prova123", "uid": uid}
-        if sid: db[f"logins/{sid}"] = {"staffId": sid, "email": email, "uid": uid}
+        account(db, users, sid, role, uid)
     for k in range(-14, 22):
         d = today + datetime.timedelta(days=k)
         if k >= 16 and k % 2: continue                      # alcuni giorni lontani "non ancora caricati"
