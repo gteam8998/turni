@@ -116,13 +116,19 @@ service cloud.firestore {
       allow delete: if isAdmin() || (isMember() && myStaff() == id);
     }
 
-    // cambi turno: il collega chiede (solo per sé), solo il responsabile accetta o rifiuta
+    // cambi turno: il collega chiede (solo per sé). Se c'è un altro collega di mezzo la richiesta va prima a lui
+    // («collega»): lui la vede e risponde una volta sola, sì (passa al responsabile, «attesa») o no. Solo il responsabile accetta.
     match /cambi/{id} {
       allow create: if isMember() && request.resource.data.uid == request.auth.uid
-        && request.resource.data.staffId == myStaff() && request.resource.data.status == 'attesa';
-      allow read: if isAdmin() || (isMember() && resource.data.uid == request.auth.uid);
-      allow update: if isAdmin();
-      allow delete: if isAdmin() || (isMember() && resource.data.uid == request.auth.uid && resource.data.status == 'attesa');
+        && request.resource.data.staffId == myStaff()
+        && (request.resource.data.status == 'attesa'
+          || (request.resource.data.status == 'collega' && request.resource.data.withId is string && request.resource.data.withId != myStaff()));
+      allow read: if isAdmin() || (isMember() && (resource.data.uid == request.auth.uid || resource.data.withId == myStaff()));
+      allow update: if isAdmin() || (isMember() && resource.data.status == 'collega' && resource.data.withId == myStaff()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'withOk', 'withAt'])
+        && ((request.resource.data.status == 'attesa' && request.resource.data.withOk == true)
+          || (request.resource.data.status == 'no' && request.resource.data.withOk == false)));
+      allow delete: if isAdmin() || (isMember() && resource.data.uid == request.auth.uid && resource.data.status in ['attesa', 'collega']);
     }
 
     // turni: li leggono tutti, li scrive solo il responsabile (i PC del negozio no)

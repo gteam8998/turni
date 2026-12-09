@@ -9,6 +9,11 @@
   Modo "admin" (un collega scrive al responsabile): con il gettone del collega controllo che sia nell'elenco,
   leggo il telefono del responsabile e la sua chiave dedicata (config/pushAdmin): funziona solo verso di lui.
   Campo "to" (elenco di colleghi): la notifica va solo ai loro telefoni (messaggio personale del responsabile).
+  Modo "collega" (doppio sì nei cambi turno): chi chiede uno scambio avvisa il collega coinvolto, e il collega risponde a chi
+  ha chiesto. Con il gettone di chi scrive leggo la richiesta (cambi/ID): Firestore la dà solo a chi ne fa parte. Poi, solo
+  verso l'altra persona di quella richiesta e solo nei 15 minuti dopo la richiesta o la risposta, mando la notifica usando la
+  chiave di servizio salvata come segreto del Worker (FIREBASE_SA): serve per leggere i telefoni e la chiave delle notifiche,
+  che Firestore dà solo al responsabile. Senza il segreto questo modo risponde «no_service_key» e il resto funziona come prima.
 */
 const PROJECT = "turni-arese";
 const ORIGINS = ["https://gteam8998.github.io"];
@@ -74,12 +79,29 @@ function cors(req){
 }
 const uidOf = token => { try { const p = token.split(".")[1]; return JSON.parse(atob(p.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(p.length / 4) * 4, "="))).user_id || ""; } catch { return ""; } };
 const keyOf = doc => ({jwk: JSON.parse(fsStr(doc, "priv") || "null"), pub: fsStr(doc, "pub"), subject: fsStr(doc, "subject") || "https://gteam8998.github.io/turni/"});
+/* gettone di accesso a Firestore con la chiave di servizio (segreto FIREBASE_SA, il file JSON scaricato da Firebase) */
+let SA = {tok: "", exp: 0};
+async function saToken(env){
+  let sa; try { sa = JSON.parse(env && env.FIREBASE_SA || ""); } catch { return ""; }
+  if (!sa || !sa.client_email || !sa.private_key) return "";
+  if (SA.tok && SA.exp > Date.now() + 60000 && SA.who === sa.client_email) return SA.tok;
+  const now = Math.floor(Date.now() / 1000);
+  const head = b64u(enc.encode(JSON.stringify({alg: "RS256", typ: "JWT"})));
+  const body = b64u(enc.encode(JSON.stringify({iss: sa.client_email, scope: "https://www.googleapis.com/auth/datastore", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600})));
+  const der = Uint8Array.from(atob(sa.private_key.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "")), c => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("pkcs8", der, {name: "RSASSA-PKCS1-v1_5", hash: "SHA-256"}, false, ["sign"]);
+  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, enc.encode(head + "." + body));
+  const r = await fetch("https://oauth2.googleapis.com/token", {method: "POST", headers: {"Content-Type": "application/x-www-form-urlencoded"},
+    body: "grant_type=" + encodeURIComponent("urn:ietf:params:oauth:grant-type:jwt-bearer") + "&assertion=" + head + "." + body + "." + b64u(sig)});
+  if (!r.ok) return "";
+  const j = await r.json(); SA = {tok: j.access_token || "", exp: Date.now() + (j.expires_in || 3600) * 1000, who: sa.client_email}; return SA.tok;
+}
 const json = (req, obj, status = 200) => new Response(JSON.stringify(obj), {status, headers: {...cors(req), "Content-Type": "application/json"}});
 
 export default {
-  async fetch(req){
+  async fetch(req, env){
     if (req.method === "OPTIONS") return new Response(null, {status: 204, headers: cors(req)});
-    if (req.method !== "POST") return json(req, {ok: true, service: "turni-push", v: 2});   // v2: sa mandare a un solo collega (campo "to")
+    if (req.method !== "POST") return json(req, {ok: true, service: "turni-push", v: 3, collega: !!(env && env.FIREBASE_SA)});   // v3: doppio sì nei cambi turno (modo "collega")
     const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
     if (!token) return json(req, {error: "no_token"}, 401);
     let msg = {}; try { msg = await req.json(); } catch {}
@@ -87,6 +109,28 @@ export default {
     const tag = String(msg.tag || "").replace(/[^a-z0-9-]/gi, "").slice(0, 40);
     const payload = JSON.stringify({title, body: text, url, ...(tag ? {tag} : {})});
     try {
+      if (msg.mode === "collega"){
+        const uid = uidOf(token); if (!uid) return json(req, {error: "no_token"}, 401);
+        const id = String(msg.id || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 60); if (!id) return json(req, {error: "no_id"}, 400);
+        const c = await fsGet("cambi/" + id, token);                 // solo chi fa parte della richiesta la può leggere
+        const f = k => fsStr(c, k), status = f("status"), mate = f("withId");
+        let target = "", when = "";
+        if (f("uid") === uid){ if (status !== "collega") return json(req, {sent: 0, total: 0}); target = mate; when = f("at"); }        // chi chiede → il collega
+        else {
+          const me = await fsGet("members/" + uid, token);
+          if (!mate || fsStr(me, "staffId") !== mate) return json(req, {error: "forbidden"}, 403);
+          if (!["attesa", "no"].includes(status)) return json(req, {sent: 0, total: 0}); target = f("staffId"); when = f("withAt");     // il collega → chi ha chiesto
+        }
+        if (!target || !when || !(Date.now() - Date.parse(when) < 15 * 60 * 1000)) return json(req, {sent: 0, total: 0});
+        const sa = await saToken(env); if (!sa) return json(req, {error: "no_service_key"}, 503);
+        const cfg = keyOf(await fsGet("config/push", sa)); if (!cfg.jwk || !cfg.pub) return json(req, {error: "no_keys"}, 400);
+        let adm = null; try { adm = keyOf(await fsGet("config/pushAdmin", sa)); } catch {}
+        const list = await fsGet("push?pageSize=300", sa);
+        const subs = (list.documents || []).map(d => { try { return {sub: JSON.parse(fsStr(d, "sub")), adm: fsStr(d, "key") === "admin", staff: fsStr(d, "staffId")}; } catch { return null; } })
+          .filter(x => x && x.sub && x.sub.endpoint && x.staff === target && (!x.adm || (adm && adm.jwk)));
+        const res = await Promise.all(subs.map(async s => { try { return await sendOne(s.sub, payload, s.adm ? adm : cfg); } catch { return 0; } }));
+        return json(req, {sent: res.filter(st => st >= 200 && st < 300).length, total: subs.length});
+      }
       if (msg.mode === "admin"){
         const uid = uidOf(token); if (!uid) return json(req, {error: "no_token"}, 401);
         const me = await fsGet("members/" + uid, token);            // solo chi è nell'elenco
