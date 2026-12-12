@@ -55,6 +55,12 @@ def account(db, users, sid, role="user", uid=None):
     db[f"members/{uid}"] = {"role": role, "staffId": sid, "at": "2026-01-01T00:00:00Z"}; users[email] = {"pw": "prova123", "uid": uid}
     if sid: db[f"logins/{slug(db.get(f'staff/{sid}', {}).get('full', sid))}"] = {"staffId": sid, "email": email, "uid": uid}
 
+CENTRO_JS = """() => { const h = document.querySelector('#scr-me .me-hero'); if (!h) return null; const r = h.getBoundingClientRect(), cx = r.left + r.width / 2;
+  const els = [...h.querySelectorAll('.hero-big .hfi, .hero-big .nb')].map(e => e.getBoundingClientRect()); if (!els.length) return null;
+  const gx = e => { const p = e && e.querySelector('svg path, svg polyline'); if (!p) return null; const bb = p.getBBox(), m = p.getScreenCTM(); const a = new DOMPoint(bb.x, bb.y).matrixTransform(m), c = new DOMPoint(bb.x + bb.width, bb.y + bb.height).matrixTransform(m); return [Math.min(a.x, c.x), Math.max(a.x, c.x)]; };
+  const L = Math.min(...els.map(x => x.left)), R = Math.max(...els.map(x => x.right)), fl = gx(h.querySelector('.hn-arr.l')), fr = gx(h.querySelector('.hn-arr.r'));
+  return {gruppo: +((L + R) / 2 - cx).toFixed(1), frecce: fl && fr ? +((fl[0] - r.left) - (r.right - fr[1])).toFixed(1) : 0}; }"""
+
 def seed(today):
     db = {"setup/state": {"admin": "u-adm", "at": "2026-01-01T00:00:00Z"}}
     for i, (sid, n, c, h) in enumerate(STAFF):
@@ -217,6 +223,10 @@ def main():
                     if sc in ("me-prossimo", "me-frecce", "me-passato"):   # le frecce stanno solo nella scheda del turno
                         if pg.locator("#scr-me .me-hero .hn-arr").count() != 2: report["problemi"].append({"tipo": "frecce dei giorni mancanti nella scheda del turno", "dove": tag})
                         pg.click("#scr-me .me-hero [data-act=me-dnext]"); pg.wait_for_timeout(500)
+                        # orario e frecce dritti: gruppo icona + orari al centro della scheda, frecce alla stessa distanza dai bordi (tolleranza 3 px)
+                        cen = pg.evaluate(CENTRO_JS)
+                        if cen and (abs(cen["gruppo"]) > 3 or abs(cen["frecce"]) > 3):
+                            report["problemi"].append({"tipo": f"orario o frecce storti nella scheda del turno (orario spostato di {cen['gruppo']} px, frecce sbilanciate di {cen['frecce']} px)", "dove": tag})
                         if not pg.locator("#scr-me .today-fab").count(): report["problemi"].append({"tipo": "tasto Torna a oggi mancante", "dove": tag})
                     if sc == "me-frecce":
                         for _ in range(3): pg.click("#scr-me .me-hero [data-act=me-dnext]"); pg.wait_for_timeout(250)
