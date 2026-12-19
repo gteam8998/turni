@@ -104,6 +104,8 @@ Il sorgente è `sorgente/src.html`. Lancia `python3 sorgente/build.py`: rigenera
 
 Il bollino azzurro sotto la scheda del giorno (La mia area) apre il cambio turno: scambio facile con chi fa le stesse ore nello stesso reparto (Casse e Centro servizi, TV e PC, Piccolo e Grande elettrodomestico contano come lo stesso reparto), ricerca per appuntamento, oppure orari nuovi scritti a mano. La richiesta arriva al responsabile con una notifica e in cima a **Messaggi**: con **Accetta** i turni si aggiornano da soli e i colleghi ricevono la conferma.
 
+Anche quando sei tu a chiedere uno scambio a un collega che ha già l'app, la richiesta va prima a lui: in **Messaggi**, aprendo la richiesta, vedi «Maria non ha ancora risposto», «Maria ha accettato» o «Maria ha rifiutato» (quando risponde ti arriva anche la notifica). A quel punto premi **Accetta** e i turni si aggiornano. Con chi non ha ancora l'app lo scambio si fa subito, come prima.
+
 Serve questa regola in Firestore › Regole (è già nel file `firestore.rules`):
 
 ```

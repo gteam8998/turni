@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Turni Arese</title>
-<!-- versione 2026.12.12-122 -->
+<!-- versione 2026.12.19-123 -->
 <meta name="description" content="Turni e agenda del reparto Telefonia &amp; Service, MediaWorld Arese">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)">
@@ -1158,6 +1158,7 @@ html.cx-lock,html.cx-lock body{overflow:hidden;overscroll-behavior:none}
 .cx-mate{display:flex;align-items:center;gap:8px;margin:0;font-weight:700;font-size:14px;color:var(--ink-2)}
 .cx-mate i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#16A34A}
 .cx-mate.cxm-cw i{background:#D97706}
+.cx-mate.cxm-cn i{background:#E5484D}
 .cxa{gap:12px}.cxa h2 svg{color:var(--ink-3)}
 .cxa .cx-btns .btn{white-space:nowrap;padding-left:10px;padding-right:10px}
 @media (max-width:360px){.cxa .cx-req .hd{grid-template-columns:42px minmax(0,1fr)}.cxa .cx-req .hd>:last-child{grid-column:2;justify-self:start}}
@@ -1890,7 +1891,7 @@ function qrSvg(text, color = "#0B1220", bg = "#FFFFFF") {
 if (typeof module !== "undefined") module.exports = { QRGEN, qrSvg };
 
 </script>
-<script src="firebase-config.js?v=2026.12.12-122"></script>
+<script src="firebase-config.js?v=2026.12.19-123"></script>
 <script>
 (() => {
 "use strict";
@@ -4396,7 +4397,7 @@ function cxHomeHtml(){
   const opt = (act, ic, t, sub, extra, cls) => `<button type="button" class="cx-opt ${cls || ""}" data-act="${act}"><span class="ic">${ic}</span><div><b>${t}</b><span>${sub}</span>${extra || ""}</div>${CX_IC.chev}</button>`;
   return `${cxHead("Cambio turno")}<div class="sbody">
     <div class="cx-cur"><div><small>Il tuo turno</small><span class="cx-t">${cxTxt(mine)}</span></div><em>${mine.length ? hm(cxMins(mine)) : ""}</em></div>
-    ${pend.map(c => `<div class="cx-pend"><b>${c.status === "collega" ? `Aspetta la risposta di ${esc(cxFirst(c.withId))}` : c.withOk ? `${esc(cxFirst(c.withId))} ha detto sì: ora decide ${esc(M.boss || "Gerti")}` : "Richiesta in attesa"}</b><span>${c.kind === "scambio" ? `Scambio con ${esc(cxFirst(c.withId))}: ` : ""}<span class="cx-t">${cxTxt(c.to)}</span></span><button class="cx-link" data-act="cx-withdraw" data-id="${esc(c.id)}" data-confirm="Sì, ritirala">Ritira la richiesta</button></div>`).join("")}
+    ${pend.map(c => `<div class="cx-pend"><b>${c.status === "collega" ? `Aspetta la risposta di ${esc(cxFirst(c.withId))}` : c.withOk ? `${esc(cxFirst(c.withId))} ha detto sì: ${isAdmin() ? "confermalo in Messaggi" : `ora decide ${esc(M.boss || "Gerti")}`}` : "Richiesta in attesa"}</b><span>${c.kind === "scambio" ? `Scambio con ${esc(cxFirst(c.withId))}: ` : ""}<span class="cx-t">${cxTxt(c.to)}</span></span><button class="cx-link" data-act="cx-withdraw" data-id="${esc(c.id)}" data-confirm="Sì, ritirala">Ritira la richiesta</button></div>`).join("")}
     ${pend.length ? `<p class="cx-note">Per chiedere un altro cambio per questo giorno, prima ritira la richiesta in attesa.</p>` : `<div class="cx-opts">
       ${mine.length ? opt("cx-swap", CX_IC.sw, "Scambio facile", "Con chi quel giorno fa le tue stesse ore: le ore di tutti e due restano uguali", easy.length ? `<span class="cx-bd">${easy.length === 1 ? "1 collega disponibile" : easy.length + " colleghi disponibili"}</span>` : `<span class="cx-bd no">Nessuno con le tue stesse ore</span>`, easy.length ? "hl" : "") : ""}
       ${opt("cx-own", CX_IC.pen, mine.length ? (CX_NEW() ? "Scambio manuale" : "Cambio i miei orari") : "Lavoro quel giorno", mine.length ? (CX_NEW() ? "Scrivi tu l'orario o prendi il turno di un collega, anche con ore diverse" : "Scrivi il nuovo orario. Hai un appuntamento? Ti mostro i turni possibili") : CX_REST() ? "Scrivi l'orario o prendi il turno di un collega, e scegli quale tuo giorno diventa di riposo" : "Sei di riposo: scrivi l'orario in cui vieni")}
@@ -4691,10 +4692,11 @@ async function cxSend(){
   }
   if (!CX.mot && !isAdmin()) return toast("Scegli il motivo");
   CX.busy = true; cxRender();
-  /* prima risponde il collega solo se ha già fatto l'accesso all'app; altrimenti decide subito il responsabile, come prima */
-  const mateApp = !!doc.withId && !isAdmin() && await cxHasApp(doc.withId);
-  doc = {uid: SES.user.uid, staffId: id, name: st ? (st.full || st.name) : "", date: CX.d, ...doc, mot: CX.mot, nota: CX.nota.trim().slice(0, 120), ...(CX.at && CX.mot === "Appuntamento" ? {appt: CX.at} : {}), status: mateApp ? "collega" : "attesa", at: new Date().toISOString()};
-  if (isAdmin()) return cxSelf(doc);
+  /* prima risponde il collega solo se ha già fatto l'accesso all'app; altrimenti decide subito il responsabile, come prima.
+     Vale anche per il responsabile: il suo scambio parte dopo il sì del collega e la sua conferma in Messaggi («resp») */
+  const mateApp = !!doc.withId && await cxHasApp(doc.withId);
+  doc = {uid: SES.user.uid, staffId: id, name: st ? (st.full || st.name) : "", date: CX.d, ...doc, mot: CX.mot, nota: CX.nota.trim().slice(0, 120), ...(CX.at && CX.mot === "Appuntamento" ? {appt: CX.at} : {}), status: mateApp ? "collega" : "attesa", ...(isAdmin() && mateApp ? {resp: true} : {}), at: new Date().toISOString()};
+  if (isAdmin() && !mateApp) return cxSelf(doc);
   let ref; try { ref = await S.db.collection("cambi").add(doc); }
   catch (e) { CX.busy = false; cxRender(); return toast(e && e.code === "permission-denied" ? "Manca la regola dei cambi turno su Firebase: guarda LEGGIMI, punto «Cambi turno»." : "Non riesco a inviare la richiesta: controlla la connessione"); }
   const nm = st ? firstName(st) : "Un collega", body = doc.date2 ? `${nm} chiede un cambio riposo: ${cxTwoDays(CX.d, doc.date2)}${doc.withId ? ` (con ${cxFirst(doc.withId)})` : ""}`
@@ -4703,7 +4705,7 @@ async function cxSend(){
   if (doc.status === "collega"){
     /* prima risponde il collega: a lui la notifica; il responsabile la riceve dopo il suo sì */
     cxNotifyMate(ref && ref.id, "Ti chiedono un cambio turno", `${nm} ${cxAskTxt(doc)}: rispondi in Messaggi`);
-    CX.busy = false; cxClose(); return toast(`Richiesta inviata a ${cxFirst(doc.withId)}: dopo il suo sì decide ${M.boss || "Gerti"}`);
+    CX.busy = false; cxClose(); return toast(doc.resp ? `Richiesta inviata a ${cxFirst(doc.withId)}: la risposta la vedi in Messaggi` : `Richiesta inviata a ${cxFirst(doc.withId)}: dopo il suo sì decide ${M.boss || "Gerti"}`);
   }
   cxNotifyBoss("Richiesta di cambio turno", body);
   CX.busy = false; cxClose(); toast(`Richiesta inviata a ${M.boss || "Gerti"}`);
@@ -4738,7 +4740,7 @@ function cxMateHtml(){
   return `<section class="card cxa"><h2>${CX_IC.sw}Ti chiedono un cambio<small>${L.length}</small></h2>
     ${L.map(c => `<div class="cx-req"><div class="hd">${cxAv(c.staffId)}<div><b>${esc(cxFirst(c.staffId))}</b><small>${esc(capitalize(cxTwoDays(c.date, c.date2)))}</small></div>${cxKindHtml(c)}</div>
       ${cxPlanRows(c)}${cxCardMot(c)}
-      <p class="cx-note">Se dici sì decide ${esc(M.boss || "Gerti")}: fino ad allora i turni restano come sono.</p>
+      <p class="cx-note">${c.resp ? `Se dici sì, ${esc(M.boss || "Gerti")} lo conferma` : `Se dici sì decide ${esc(M.boss || "Gerti")}`}: fino ad allora i turni restano come sono.</p>
       <div class="cx-btns"><button class="btn" data-act="cx-mno" data-id="${esc(c.id)}" data-confirm="Sì, rispondi no">No</button><button class="btn cx-acc" data-act="cx-myes" data-id="${esc(c.id)}">Sì, va bene</button></div></div>`).join("")}</section>`;
 }
 /* il collega coinvolto risponde: sì → passa al responsabile; no → finisce lì */
@@ -4748,8 +4750,8 @@ async function cxMateAnswer(id, yes, btn){
   try {
     await S.db.doc("cambi/" + id).update({status: yes ? "attesa" : "no", withOk: yes, withAt: new Date().toISOString()});
     const me = cxFirst(meId()), day = c.date2 ? cxTwoDays(c.date, c.date2) : dateLong(c.date);
-    cxNotifyMate(id, yes ? "Cambio turno: ha detto sì" : "Cambio turno: ha detto no", yes ? `${me} ha accettato il cambio di ${day}: ora decide ${M.boss || "Gerti"}` : `${me} non può fare il cambio di ${day}`);
-    if (yes) cxNotifyBoss("Cambio turno da approvare", `${cxFirst(c.staffId)} e ${me}: ${c.date2 ? "cambio riposo" : "scambio"} di ${day}, tutti e due d'accordo`);
+    cxNotifyMate(id, yes ? "Cambio turno: ha detto sì" : "Cambio turno: ha detto no", yes ? (c.resp ? `${me} ha accettato il cambio di ${day}: confermalo in Messaggi` : `${me} ha accettato il cambio di ${day}: ora decide ${M.boss || "Gerti"}`) : `${me} non può fare il cambio di ${day}`);
+    if (yes && !c.resp) cxNotifyBoss("Cambio turno da approvare", `${cxFirst(c.staffId)} e ${me}: ${c.date2 ? "cambio riposo" : "scambio"} di ${day}, tutti e due d'accordo`);
     toast(yes ? `Fatto: ora decide ${M.boss || "Gerti"}` : `Risposta inviata a ${cxFirst(c.staffId)}`);
   } catch (e) { if (btn) btn.disabled = false; writeErr(e); }
 }
@@ -4784,14 +4786,15 @@ function cxDayOk(c){
   return CXM.day === "oggi" ? ds2.includes(t) : CXM.day === "domani" ? ds2.includes(addDays(t, 1)) : CXM.day === "sett" ? inR(m, addDays(m, 6)) : inR(addDays(m, 7), addDays(m, 13));
 }
 function cxReqCard(c, inRow){
+  const own = c.staffId === meId(), noB = `<button class="btn" data-act="cx-no" data-id="${esc(c.id)}" data-confirm="${own ? "Sì, annulla" : "Sì, rifiuta"}">${own ? "Annulla" : "Rifiuta"}</button>`;
   return `<div class="cx-req${c.status === "ok" ? " ok" : c.status === "no" ? " no" : ""}">
       ${inRow ? "" : `<div class="hd">${cxAv(c.staffId)}<div><b>${esc(cxFirst(c.staffId))}</b><small>${esc(capitalize(cxTwoDays(c.date, c.date2)))}</small></div>${cxKindHtml(c)}</div>`}
       ${cxPlanRows(c)}
       ${cxCardMot(c)}
-      ${c.withId && c.withOk ? `<p class="cx-mate"><i>✓</i>${esc(cxFirst(c.withId))} è d'accordo${c.withAt ? ` · ${esc(new Date(c.withAt).toLocaleString("it-IT", {weekday: "short", hour: "2-digit", minute: "2-digit"}))}` : ""}</p>` : ""}
-      ${cxAsksMate(c) && c.withId !== meId() ? `<p class="cx-mate cxm-cw"><i>…</i>Aspetta la risposta di ${esc(cxFirst(c.withId))}</p><div class="cx-btns"><button class="btn" data-act="cx-no" data-id="${esc(c.id)}" data-confirm="Sì, rifiuta">Rifiuta</button><button class="btn cx-force" data-act="cx-ok" data-force="1" data-id="${esc(c.id)}" data-confirm="Sì, accetta">Accetta senza aspettare</button></div>`
-        : c.status === "attesa" || cxAsksMate(c) ? `<div class="cx-btns"><button class="btn" data-act="cx-no" data-id="${esc(c.id)}" data-confirm="Sì, rifiuta">Rifiuta</button><button class="btn cx-acc" data-act="cx-ok" data-id="${esc(c.id)}">Accetta</button></div>`
-        : `<div class="cx-done${c.status === "no" ? " no" : ""}"><i>${c.status === "ok" ? "✓" : "✕"}</i><span>${c.status === "ok" ? (c.senzaRisposta ? `Accettato senza la risposta di ${esc(cxFirst(c.withId))}: turni aggiornati e conferma inviata` : "Accettato: turni aggiornati e conferma inviata") : c.withOk === false ? `Rifiutato da ${esc(cxFirst(c.withId))}: è rimasto tutto com'era` : "Rifiutato: è rimasto tutto com'era"}</span></div>`}</div>`;
+      ${c.withId && c.withOk ? `<p class="cx-mate"><i>✓</i>${esc(cxFirst(c.withId))} ha accettato</p>` : c.withId && c.withOk === false ? `<p class="cx-mate cxm-cn"><i>✕</i>${esc(cxFirst(c.withId))} ha rifiutato</p>` : ""}
+      ${cxAsksMate(c) && c.withId !== meId() ? `<p class="cx-mate cxm-cw"><i>…</i>${esc(cxFirst(c.withId))} non ha ancora risposto</p><div class="cx-btns">${noB}<button class="btn cx-force" data-act="cx-ok" data-force="1" data-id="${esc(c.id)}" data-confirm="${own ? "Sì, procedi" : "Sì, accetta"}">${own ? "Procedi subito" : "Accetta senza aspettare"}</button></div>`
+        : c.status === "attesa" || cxAsksMate(c) ? `<div class="cx-btns">${noB}<button class="btn cx-acc" data-act="cx-ok" data-id="${esc(c.id)}">Accetta</button></div>`
+        : `<div class="cx-done${c.status === "no" ? " no" : ""}"><i>${c.status === "ok" ? "✓" : "✕"}</i><span>${c.status === "ok" ? (c.senzaRisposta ? `Accettato senza la risposta di ${esc(cxFirst(c.withId))}: turni aggiornati e conferma inviata` : "Accettato: turni aggiornati e conferma inviata") : c.withOk === false ? "È rimasto tutto com'era" : own ? "Annullato: è rimasto tutto com'era" : "Rifiutato: è rimasto tutto com'era"}</span></div>`}</div>`;
 }
 function cxAdminHtml(){
   if (!NEWCX() || !isAdmin()) return "";
@@ -4805,7 +4808,7 @@ function cxAdminHtml(){
   const reps = {}; base.forEach(x => { reps[x.k] = reps[x.k] || {n: x.n, c: 0}; reps[x.k].c++; });
   const dayN = (CXM_DAYS.find(d => d[0] === CXM.day) || ["", ""])[1], act = [CXM.rep && reps[CXM.rep] ? reps[CXM.rep].n : CXM.rep ? "Reparto" : "", CXM.day ? dayN : ""].filter(Boolean).join(" · ");
   const row = x => { const c = x.c, o = CXM.open === c.id;
-    return `<div class="cxm-it${o ? " open" : ""}"><button type="button" class="cxm-row${isNew(x) ? (cxAsksMate(c) && c.withId !== meId() ? " wait" : " new") : ""}" data-act="cxm-open" data-id="${esc(c.id)}" aria-expanded="${o}">${cxAv(c.staffId)}<span class="tx"><span class="nm"><b>${esc(cxFirst(c.staffId))}</b>${c.status === "ok" ? `<i class="st ok" title="Accettato" aria-label="Accettato">✓</i>` : c.status === "no" ? `<i class="st no" title="${c.withOk === false ? "Rifiutato da " + esc(cxFirst(c.withId)) : "Rifiutato"}" aria-label="Rifiutato">✕</i>` : cxAsksMate(c) && c.withId !== meId() ? `<i class="cxm-chip cxm-cw">aspetta ${esc(cxFirst(c.withId))}</i>` : c.withOk ? `<i class="cxm-chip cxm-cy">${esc(cxFirst(c.withId))} ✓</i>` : ""}</span><span class="sb">${cxKindHtml(c)}<small>${esc(x.n)}</small></span></span><span class="chv" aria-hidden="true">›</span></button>${o ? cxReqCard(c, true) : ""}</div>`; };
+    return `<div class="cxm-it${o ? " open" : ""}"><button type="button" class="cxm-row${isNew(x) ? (cxAsksMate(c) && c.withId !== meId() ? " wait" : " new") : ""}" data-act="cxm-open" data-id="${esc(c.id)}" aria-expanded="${o}">${cxAv(c.staffId)}<span class="tx"><span class="nm"><b>${esc(cxFirst(c.staffId))}</b>${c.status === "ok" ? `<i class="st ok" title="Accettato" aria-label="Accettato">✓</i>` : c.status === "no" ? `<i class="st no" title="${c.withOk === false ? "Rifiutato da " + esc(cxFirst(c.withId)) : "Rifiutato"}" aria-label="Rifiutato">✕</i>` : ""}</span><span class="sb">${cxKindHtml(c)}<small>${esc(x.n)}</small></span></span><span class="chv" aria-hidden="true">›</span></button>${o ? cxReqCard(c, true) : ""}</div>`; };
   let body = "", last = "";
   L.forEach(x => { if (x.c.date !== last){ last = x.c.date; body += `<div class="cxm-dh">${esc(capitalize(dateLong(x.c.date)))}</div>`; } body += row(x); });
   if (!L.length) body = `<p class="cx-note">${base.length ? "Nessuna richiesta con questi filtri." : CXM.tab === "new" ? "Nessuna richiesta da approvare." : "Nessuna richiesta nelle ultime due settimane."}</p>`;
@@ -4868,12 +4871,11 @@ async function cxDecide(id, ok, btn, force){
     if (ok && !(await cxApply(c))){ if (btn) btn.disabled = false; return toast("Nel frattempo i turni di quel giorno sono cambiati: rifiuta e chiedi di rifare la richiesta"); }
     const at = new Date().toISOString();
     await S.db.doc("cambi/" + id).update({status: ok ? "ok" : "no", decisoAt: at, ...(c.status === "collega" && c.withId === meId() ? {withOk: ok, withAt: at} : ok && c.status === "collega" ? {senzaRisposta: true} : {})});
-    const to = ok || c.withOk ? [c.staffId, c.withId].filter(Boolean) : [c.staffId], day = capitalize(dateLong(c.date));
-    const title = ok ? "Cambio turno accettato" : "Cambio turno non accettato";
+    const own = c.staffId === meId(), to = (ok || c.withOk || own ? [c.staffId, c.withId].filter(Boolean) : [c.staffId]).filter(x => !own || x !== meId()), day = capitalize(dateLong(c.date));
+    const title = ok ? "Cambio turno accettato" : own ? "Cambio turno annullato" : "Cambio turno non accettato";
     const body = ok ? cxBody(c) : `${day}${c.date2 ? " e " + dateLong(c.date2) : ""}: resta tutto com'era.`;
-    await S.db.doc("news/cx-" + id).set({kind: "turni", title, body, at, by: meId() || "", to});
-    sendPushMsg(title, body, "./#me", "turni-cambio", to);
-    toast(ok ? "Accettato: turni aggiornati" : "Rifiutato");
+    if (to.length){ await S.db.doc("news/cx-" + id).set({kind: "turni", title, body, at, by: meId() || "", to}); sendPushMsg(title, body, "./#me", "turni-cambio", to); }
+    toast(ok ? "Accettato: turni aggiornati" : own ? "Annullato" : "Rifiutato");
   } catch (e) { if (btn) btn.disabled = false; writeErr(e); }
 }
 async function cxAct(act, el){
