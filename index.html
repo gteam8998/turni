@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Turni Arese</title>
-<!-- versione 2026.12.19-123 -->
+<!-- versione 2026.12.19-124 -->
 <meta name="description" content="Turni e agenda del reparto Telefonia &amp; Service, MediaWorld Arese">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)">
@@ -1891,7 +1891,7 @@ function qrSvg(text, color = "#0B1220", bg = "#FFFFFF") {
 if (typeof module !== "undefined") module.exports = { QRGEN, qrSvg };
 
 </script>
-<script src="firebase-config.js?v=2026.12.19-123"></script>
+<script src="firebase-config.js?v=2026.12.19-124"></script>
 <script>
 (() => {
 "use strict";
@@ -4692,10 +4692,11 @@ async function cxSend(){
   }
   if (!CX.mot && !isAdmin()) return toast("Scegli il motivo");
   CX.busy = true; cxRender();
-  /* prima risponde il collega solo se ha già fatto l'accesso all'app; altrimenti decide subito il responsabile, come prima.
-     Vale anche per il responsabile: il suo scambio parte dopo il sì del collega e la sua conferma in Messaggi («resp») */
-  const mateApp = !!doc.withId && await cxHasApp(doc.withId);
-  doc = {uid: SES.user.uid, staffId: id, name: st ? (st.full || st.name) : "", date: CX.d, ...doc, mot: CX.mot, nota: CX.nota.trim().slice(0, 120), ...(CX.at && CX.mot === "Appuntamento" ? {appt: CX.at} : {}), status: mateApp ? "collega" : "attesa", ...(isAdmin() && mateApp ? {resp: true} : {}), at: new Date().toISOString()};
+  /* con un collega di mezzo la richiesta passa SEMPRE prima da lui («collega»), anche quando chiede il responsabile («resp»).
+     Se il collega non ha ancora l'app («senzaApp») la richiesta aspetta lo stesso: il responsabile ne riceve l'avviso
+     e, dopo averlo sentito, decide con «Accetta senza aspettare». Se non si riesce a controllare, si chiede comunque al collega. */
+  const mateApp = !!doc.withId, noApp = mateApp && (await cxHasApp(doc.withId)) === false;
+  doc = {uid: SES.user.uid, staffId: id, name: st ? (st.full || st.name) : "", date: CX.d, ...doc, mot: CX.mot, nota: CX.nota.trim().slice(0, 120), ...(CX.at && CX.mot === "Appuntamento" ? {appt: CX.at} : {}), status: mateApp ? "collega" : "attesa", ...(isAdmin() && mateApp ? {resp: true} : {}), ...(noApp ? {senzaApp: true} : {}), at: new Date().toISOString()};
   if (isAdmin() && !mateApp) return cxSelf(doc);
   let ref; try { ref = await S.db.collection("cambi").add(doc); }
   catch (e) { CX.busy = false; cxRender(); return toast(e && e.code === "permission-denied" ? "Manca la regola dei cambi turno su Firebase: guarda LEGGIMI, punto «Cambi turno»." : "Non riesco a inviare la richiesta: controlla la connessione"); }
@@ -4705,7 +4706,8 @@ async function cxSend(){
   if (doc.status === "collega"){
     /* prima risponde il collega: a lui la notifica; il responsabile la riceve dopo il suo sì */
     cxNotifyMate(ref && ref.id, "Ti chiedono un cambio turno", `${nm} ${cxAskTxt(doc)}: rispondi in Messaggi`);
-    CX.busy = false; cxClose(); return toast(doc.resp ? `Richiesta inviata a ${cxFirst(doc.withId)}: la risposta la vedi in Messaggi` : `Richiesta inviata a ${cxFirst(doc.withId)}: dopo il suo sì decide ${M.boss || "Gerti"}`);
+    if (doc.senzaApp && !isAdmin()) cxNotifyBoss("Cambio turno: il collega non ha l'app", `${body}. ${cxFirst(doc.withId)} non ha ancora l'app: chiediglielo tu`);
+    CX.busy = false; cxClose(); return toast(doc.senzaApp && !doc.resp ? `Richiesta inviata: ${cxFirst(doc.withId)} non ha ancora l'app, avvisalo tu` : doc.resp ? `Richiesta inviata a ${cxFirst(doc.withId)}: la risposta la vedi in Messaggi` : `Richiesta inviata a ${cxFirst(doc.withId)}: dopo il suo sì decide ${M.boss || "Gerti"}`);
   }
   cxNotifyBoss("Richiesta di cambio turno", body);
   CX.busy = false; cxClose(); toast(`Richiesta inviata a ${M.boss || "Gerti"}`);
@@ -4714,14 +4716,21 @@ async function cxSend(){
 const CX_APP = new Set();
 async function cxHasApp(sid){
   if (CX_APP.has(sid)) return true;
-  const st = staffById(sid), full = st ? (st.full || st.name || "") : "";
-  try {
-    for (const sl of [...new Set([slugOf(full), slugOf(words(full).reverse().join(" "))])].filter(Boolean)){
-      const d = await S.db.doc("logins/" + sl).get();
-      if (d.exists && (d.data() || {}).staffId === sid){ CX_APP.add(sid); return true; }
-    }
-  } catch {}
-  return false;
+  for (let i = 0; i < 2; i++){
+    try {
+      let st = staffById(sid);
+      if (!st){ const s = await S.db.doc("staff/" + sid).get(); st = s.exists ? s.data() : null; }
+      const full = st ? (st.full || st.name || "") : "";
+      if (!full) return null;
+      for (const sl of [...new Set([slugOf(full), slugOf(words(full).reverse().join(" "))])].filter(Boolean)){
+        const d = await S.db.doc("logins/" + sl).get();
+        if (d.exists && (d.data() || {}).staffId === sid){ CX_APP.add(sid); return true; }
+      }
+      return false;
+    } catch {}
+    await new Promise(r => setTimeout(r, 800));
+  }
+  return null;   /* non sono riuscito a controllare */
 }
 /* «ti chiede di scambiare mercoledì 16 dicembre» (frase per il collega coinvolto) */
 function cxAskTxt(c){
@@ -4792,7 +4801,7 @@ function cxReqCard(c, inRow){
       ${cxPlanRows(c)}
       ${cxCardMot(c)}
       ${c.withId && c.withOk ? `<p class="cx-mate"><i>✓</i>${esc(cxFirst(c.withId))} ha accettato</p>` : c.withId && c.withOk === false ? `<p class="cx-mate cxm-cn"><i>✕</i>${esc(cxFirst(c.withId))} ha rifiutato</p>` : ""}
-      ${cxAsksMate(c) && c.withId !== meId() ? `<p class="cx-mate cxm-cw"><i>…</i>${esc(cxFirst(c.withId))} non ha ancora risposto</p><div class="cx-btns">${noB}<button class="btn cx-force" data-act="cx-ok" data-force="1" data-id="${esc(c.id)}" data-confirm="${own ? "Sì, procedi" : "Sì, accetta"}">${own ? "Procedi subito" : "Accetta senza aspettare"}</button></div>`
+      ${cxAsksMate(c) && c.withId !== meId() ? `<p class="cx-mate cxm-cw"><i>…</i>${esc(cxFirst(c.withId))} non ha ancora risposto${c.senzaApp ? " (non ha l'app)" : ""}</p><div class="cx-btns">${noB}<button class="btn cx-force" data-act="cx-ok" data-force="1" data-id="${esc(c.id)}" data-confirm="${own ? "Sì, procedi" : "Sì, accetta"}">${own ? "Procedi subito" : "Accetta senza aspettare"}</button></div>`
         : c.status === "attesa" || cxAsksMate(c) ? `<div class="cx-btns">${noB}<button class="btn cx-acc" data-act="cx-ok" data-id="${esc(c.id)}">Accetta</button></div>`
         : `<div class="cx-done${c.status === "no" ? " no" : ""}"><i>${c.status === "ok" ? "✓" : "✕"}</i><span>${c.status === "ok" ? (c.senzaRisposta ? `Accettato senza la risposta di ${esc(cxFirst(c.withId))}: turni aggiornati e conferma inviata` : "Accettato: turni aggiornati e conferma inviata") : c.withOk === false ? "È rimasto tutto com'era" : own ? "Annullato: è rimasto tutto com'era" : "Rifiutato: è rimasto tutto com'era"}</span></div>`}</div>`;
 }
@@ -4800,7 +4809,7 @@ function cxAdminHtml(){
   if (!NEWCX() || !isAdmin()) return "";
   if (CX.err === "permission-denied") return `<section class="card cx-sec"><h2>Cambi turno</h2><p class="mut">Per far funzionare i cambi turno manca una regola su Firebase: la trovi in LEGGIMI, punto «Cambi turno». Copiala in Firestore › Regole e premi Pubblica.</p></section>`;
   if (!CX.list.length) return "";
-  const all = CX.list.map(c => ({c, ...cxReqRep(c)})), isNew = x => x.c.status === "attesa" || x.c.status === "collega", nNew = all.filter(x => x.c.status === "attesa" || (x.c.status === "collega" && x.c.withId === meId())).length;
+  const all = CX.list.map(c => ({c, ...cxReqRep(c)})), isNew = x => x.c.status === "attesa" || x.c.status === "collega", nNew = all.filter(x => x.c.status === "attesa" || (x.c.status === "collega" && (x.c.withId === meId() || x.c.senzaApp))).length;
   const base = all.filter(x => CXM.tab === "new" ? isNew(x) : CXM.tab === "old" ? !isNew(x) : true);
   const L = base.filter(x => (!CXM.rep || x.k === CXM.rep) && cxDayOk(x.c))
     .sort((a, b) => CXM.tab === "new" ? a.c.date.localeCompare(b.c.date) || (a.c.at || "").localeCompare(b.c.at || "") : b.c.date.localeCompare(a.c.date) || (b.c.decisoAt || b.c.at || "").localeCompare(a.c.decisoAt || a.c.at || ""));
