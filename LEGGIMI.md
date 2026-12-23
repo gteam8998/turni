@@ -98,7 +98,14 @@ Hai solo le foto dei fogli? Mandale a Claude con la skill «leggi-fogli-turni»,
 
 ## Per modificare l'app
 
-Il sorgente è `sorgente/src.html`. Lancia `python3 sorgente/build.py`: rigenera la cartella `dist` da caricare su GitHub. Cambia `VER` in `build.py` a ogni versione, così i telefoni scaricano quella nuova.
+Il file da modificare è **`sorgente/index.html`**: è quello leggibile, con i commenti. L'`index.html` nella radice si genera da lì ed è la versione compatta (circa un quarto più leggera) che pubblica GitHub: **non modificarlo a mano**.
+
+1. Fai le modifiche in `sorgente/index.html`.
+2. A ogni versione cambia il numero (per esempio `2026.12.23-125`) sia in `sorgente/index.html` sia in `sw.js` (riga `CACHE`): così i telefoni scaricano quella nuova.
+3. Lancia `python3 controlli/costruisci.py`: rigenera `index.html` (serve esbuild).
+4. Carica su GitHub insieme `sorgente/index.html`, `index.html` e `sw.js`.
+
+Il controllo serale avvisa («pagina da ricostruire») se `index.html` non è stato rigenerato dopo una modifica al sorgente, o se qualcuno l'ha modificato a mano. Lo stesso controllo si fa al volo con `python3 controlli/costruisci.py --verifica`.
 
 ## Cambi turno (in prova)
 
@@ -106,14 +113,4 @@ Il bollino azzurro sotto la scheda del giorno (La mia area) apre il cambio turno
 
 Anche quando sei tu a chiedere uno scambio a un collega che ha già l'app, la richiesta va prima a lui: in **Messaggi**, aprendo la richiesta, vedi «Maria non ha ancora risposto», «Maria ha accettato» o «Maria ha rifiutato» (quando risponde ti arriva anche la notifica). A quel punto premi **Accetta** e i turni si aggiornano. Ogni richiesta con un collega di mezzo passa **sempre** prima da lui, anche se non ha ancora l'app: in quel caso ti arriva l'avviso «il collega non ha l'app», lo senti tu e poi premi **Accetta senza aspettare**.
 
-Serve questa regola in Firestore › Regole (è già nel file `firestore.rules`):
-
-```
-match /cambi/{id} {
-  allow create: if isMember() && request.resource.data.uid == request.auth.uid
-    && request.resource.data.staffId == myStaff() && request.resource.data.status == 'attesa';
-  allow read: if isAdmin() || (isMember() && resource.data.uid == request.auth.uid);
-  allow update: if isAdmin();
-  allow delete: if isAdmin() || (isMember() && resource.data.uid == request.auth.uid && resource.data.status == 'attesa');
-}
-```
+Le regole di Firestore per i cambi turno sono nel file `firestore.rules` (blocco `match /cambi/{id}`): si copiano in Firebase › Firestore › Regole e si pubblicano.

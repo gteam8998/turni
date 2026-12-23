@@ -1,6 +1,6 @@
 /* Service worker: tiene in memoria l'app per aprirla subito, anche con rete scarsa.
    I dati (Firebase) passano sempre da internet; il lettore dei PDF (lib/pdfjs) resta sul telefono dopo il primo uso. */
-const CACHE = "turni-2026.12.19-124";
+const CACHE = "turni-2026.12.23-125";
 const LIBS = "turni-libs-1";              // non cambia a ogni versione: le librerie restano
 const SHELL = ["./", "firebase-config.js", "manifest.webmanifest", "icons/logo-192.png", "icons/logo-512.png"];
 /* «reload»: all'installazione di una versione nuova prendo la pagina fresca da GitHub, mai una copia vecchia */
@@ -21,6 +21,10 @@ self.addEventListener("fetch", e => {
     })));
     return;
   }
+  /* solo la pagina dell'app usa la copia sul telefono: le altre pagine del sito (per esempio sorgente/) arrivano dalla rete
+     e non possono mai prendere il posto dell'app */
+  const home = new URL(self.registration.scope).pathname;
+  if (e.request.mode === "navigate" && u.pathname !== home && u.pathname !== home + "index.html") return;
   if (e.request.mode === "navigate" || u.pathname.endsWith("firebase-config.js") || u.pathname.endsWith("manifest.webmanifest")){
     /* apro subito la copia sul telefono e intanto chiedo a GitHub quella nuova (la uso dalla volta dopo).
        Le versioni nuove arrivano comunque subito: il service worker nuovo si installa e l'app si ricarica da sola una volta. */

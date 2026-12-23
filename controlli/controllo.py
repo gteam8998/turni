@@ -168,6 +168,13 @@ def main():
     except Exception as e: report["problemi"].append({"tipo": "manifest illeggibile", "dettaglio": str(e)})
     if report["pesi"].get("index.html", 0) and report["pesi"]["index.html"] > 450_000:
         report["problemi"].append({"tipo": "pagina pesante", "dettaglio": f"index.html {report['pesi']['index.html']//1024} KB (soglia 450 KB)"})
+    # index.html si costruisce da sorgente/index.html (controlli/costruisci.py): deve essere aggiornato e mai modificato a mano
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import costruisci
+        if os.path.exists(costruisci.SRC):
+            motivo = costruisci.verifica(open(os.path.join(ROOT, "index.html"), encoding="utf-8").read())
+            if motivo: report["problemi"].append({"tipo": "pagina da ricostruire", "dettaglio": motivo})
+    except Exception as e: report["problemi"].append({"tipo": "verifica della pagina non riuscita", "dettaglio": str(e)[:200]})
 
     db, users = seed(TODAY)
     bg = None
