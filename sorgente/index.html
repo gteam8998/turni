@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Turni Arese</title>
-<!-- versione 2026.12.25-126 -->
+<!-- versione 2026.12.27-127 -->
 <meta name="description" content="Turni e agenda del reparto Telefonia &amp; Service, MediaWorld Arese">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)">
@@ -412,6 +412,7 @@ button.who:hover{background:var(--hover)}
 .dg-body{display:grid;gap:10px;padding:0 12px 14px}
 .dg-date{max-width:300px}
 .okline{color:var(--ok)!important;font-weight:700}
+.okline svg{width:17px;height:17px;vertical-align:-3px;margin-right:5px}
 .warnline{color:var(--now)!important;font-weight:700}
 .plist{display:grid;gap:10px}
 .person{border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:10px;background:var(--bg)}
@@ -1435,6 +1436,13 @@ html.cx-lock,html.cx-lock body{overflow:hidden;overscroll-behavior:none}
 .nbt.avis i svg{width:100%;height:100%}
 .sd.avis .bar i{background:#E5484D}
 .sd.avis .hh{color:#D92D3A;font-weight:800;letter-spacing:.02em}
+.nbt.shut{display:inline-flex;align-items:center;gap:.24em}
+.me-hero .hero-big .nbt.shut{font-size:.74em}
+.me-hero .nbt.shut i{color:inherit;opacity:.72}
+.nbt.shut i{display:inline-grid;width:.78em;height:.78em;color:var(--ink-2)}
+.nbt.shut i svg{width:100%;height:100%;stroke-width:2.2}
+.dl-shut{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2);font-family:var(--f-body)}
+.dl-shut svg{width:15px;height:15px}
 .dl-avis{display:inline-flex;align-items:center;gap:6px;color:#C8283A;font-family:var(--f-body)}
 .dl-avis svg{width:15px;height:15px}
 #sAvis svg{color:#E5484D}
@@ -1942,7 +1950,7 @@ function qrSvg(text, color = "#0B1220", bg = "#FFFFFF") {
 if (typeof module !== "undefined") module.exports = { QRGEN, qrSvg };
 
 </script>
-<script src="firebase-config.js?v=2026.12.25-126"></script>
+<script src="firebase-config.js?v=2026.12.27-127"></script>
 <script>
 (() => {
 "use strict";
@@ -2235,6 +2243,7 @@ function dayTimeline(isToday){
     <div class="tl-row tl-fasce"><div></div><div class="track">${fbands}</div></div>
     <div class="tl-row tl-hours"><div></div><div class="track">${ticks}${nowTag}</div></div>`;
   const working = staff.filter(st => { const bl = sorted(rows[st.id]); return FA ? inFascia(bl, FA.k).length : bl.length; });
+  if (!working.length && chiusoOf(S.sel)) return `<div class="empty"><h3>${esc(chiusoOf(S.sel))}: negozio chiuso</h3><p>Quel giorno non lavora nessuno.</p></div>`;
   if (!working.length) return `<div class="empty"><h3>Nessun balordo${deptLabel()} in turno ${FA ? FA.di + " " : ""}questo giorno</h3>${S.canShift ? `<p>Carica il PDF degli orari, oppure clicca su un nome qui sotto per scrivere il turno a mano.</p>` : `<p>I turni di questo giorno non sono ancora stati caricati.</p>`}${S.canShift ? `<button class="btn primary" data-act="go-upload">${ICON.cam}Carica foto dei turni</button>` : ""}</div>`;
   for (const st of working){
     const bl = sorted(rows[st.id]);
@@ -2859,6 +2868,7 @@ function salvageJSON(t){
    TURNI 2026-11-01            (data del foglio; si può ripetere per più giorni)
    Nome | Cognome | 09:00-13:00, 13:30-15:30 | TLC 09:00-13:00, TLC 13:30-15:30
    Nome | Cognome | R                             (riposo; va bene anche il vecchio formato con il REP)
+   CHIUSO Capodanno            (negozio chiuso quel giorno: non lavora nessuno)
    ? dubbio da controllare
    Va bene anche il JSON della lettura. */
 function parseClaude(t){
@@ -2872,6 +2882,7 @@ function parseClaude(t){
   for (const raw of t.split("\n")){
     const line = raw.replace(/^[\s*•-]+(?=\S)/, "").trim(); if (!line) continue;
     if (/^turni\b/i.test(line) || (/^(giorno|data)\b/i.test(line) && iso(line))){ day = {data: iso(line), rows: []}; out.days.push(day); continue; }
+    if (/^chius[oa]\b/i.test(line)){ if (!day){ day = {data: null, rows: []}; out.days.push(day); } day.chiuso = line.replace(/^chius[oa]\b[\s:·–-]*/i, "").trim().slice(0, 40) || "Negozio chiuso"; continue; }
     if (/^\?/.test(line)){ out.dubbi.push(line.replace(/^\?\s*/, "")); continue; }
     let f = line.split("|").map(x => x.trim()); if (f.length < 3 || !(f[0] || f[1])) continue;
     /* formato senza REP (Nome | Cognome | orari | celle): il reparto del giorno lo dicono le celle */
@@ -2888,7 +2899,7 @@ function parseClaude(t){
     const w3 = String(f[3] || "").trim(), absC = isAvis ? "AVIS" : !da.length && /^[a-zà-ú]{1,12}$/i.test(w3) && !/^r(iposo)?$/i.test(w3) ? (/^f(erie)?$/i.test(w3) ? "F" : w3.toUpperCase()) : "";
     day.rows.push({nome: f[0], cognome: f[1], rep: (f[2] || "").toUpperCase(), da: da.length && !absC ? da : ["R"], a: a.length && !absC ? a : ["R"], celle: absC ? [] : celle, ...(absC ? {abs: absC} : {})});
   }
-  out.days = out.days.filter(d => d.rows.length);
+  out.days = out.days.filter(d => d.rows.length || d.chiuso);
   return out;
 }
 /* lettura incollata in JSON -> stessa forma usata dal resto della lettura */
@@ -2967,7 +2978,7 @@ function ingest(results){
     out.days.forEach(day => {
       const own = validDate(day.data), d = own || firstDate || todayStr();
       if (!groups.has(d)) groups.set(d, {date: d, detected: !!(own || firstDate), people: new Map(), excluded: new Map(), archive: new Map(), abs: new Map()});
-      const g = groups.get(d);
+      const g = groups.get(d); if (day.chiuso) g.chiuso = day.chiuso;
       day.rows.forEach(row => {
         const nome = String(row.nome || "").trim(), cognome = String(row.cognome || "").trim();
         const full = titleCase([nome, cognome].filter(Boolean).join(" ")), k = norm(full); if (!k) return;
@@ -3021,7 +3032,7 @@ function ingest(results){
   const firstStart = p => toMin(parseDayText(p.text).blocks?.[0]?.s || "23:59");
   U.groups = [...groups.values()].sort((a, b) => a.date.localeCompare(b.date)).map((g, i, all) => {
     const people = [...g.people.values()].sort((a, b) => (b.flags.length ? 1 : 0) - (a.flags.length ? 1 : 0) || a.dept.localeCompare(b.dept) || firstStart(a) - firstStart(b) || a.full.localeCompare(b.full));
-    return {date: g.date, detected: g.detected, excluded: [...g.excluded.values()], archive: [...g.archive.values()], abs: [...g.abs.values()], people, open: all.length <= 2 || !g.detected || people.some(p => p.flags.length)};
+    return {date: g.date, detected: g.detected, excluded: [...g.excluded.values()], archive: [...g.archive.values()], abs: [...g.abs.values()], chiuso: g.chiuso || "", people, open: all.length <= 2 || !g.detected || people.some(p => p.flags.length)};
   });
   U.doubts = [...new Set(U.doubts)].slice(0, 20);
 }
@@ -3085,6 +3096,7 @@ function reviewHtml(){
     h += `<details class="dgroup" data-gopen="${gi}" ${g.open ? "open" : ""}><summary><span class="dg-t">${esc(capitalize(dateLong(g.date)))}</span><span class="dg-m">${tl} in TLC · ${he} in HE${al ? ` · ${al} in altri reparti` : ""}${g.archive && g.archive.length ? ` · ${g.archive.length} messi da parte` : ""}${g.people.some(p => p.flags.length) ? ` · <b class="warnline">${g.people.filter(p => p.flags.length).length} da controllare</b>` : ""}${g.detected ? "" : ` · <b class="warnline">data da controllare</b>`}</span></summary>
       <div class="dg-body"><div class="fld dg-date"><label for="gd-${gi}">${U.model === "PDF" ? "Giorno" : "Giorno del foglio"}</label><input type="date" id="gd-${gi}" data-gdate="${gi}" value="${g.date}"></div>
       <p class="${g.detected ? "okline" : "warnline"}">${g.detected ? `Data letta ${U.model === "PDF" ? "dal PDF" : "dal foglio"}: <b>${esc(dateLong(g.date).toLowerCase())}</b>` : "Non ho trovato la data sul foglio: controllala qui sopra."}</p>
+      ${g.chiuso ? `<p class="okline">${ICO.shut}<b>${esc(g.chiuso)}</b>: negozio chiuso, nell'app nessuno lavora quel giorno.</p>` : ""}
       <div class="plist">${g.people.map(p => personHtml(p, gi)).join("")}</div>
       ${g.excluded.length ? `<p class="excl"><b>Non salvati:</b> ${g.excluded.map(esc).join(", ")}</p>` : ""}
       ${(g.abs || []).filter(a => a.abs === "AVIS").length ? `<p class="excl"><b>AVIS (donazione, giornata pagata da ${hm(AVIS_MIN)}):</b> ${g.abs.filter(a => a.abs === "AVIS").map(a => esc(a.full)).join(", ")}</p>` : ""}
@@ -3134,7 +3146,8 @@ function bindReview(){
 async function saveUpload(btn){
   const items = []; U.groups.forEach(g => g.people.forEach(p => { if (p.include) items.push({g, p}); }));
   const nArch = U.groups.reduce((n, g) => n + (g.archive || []).length, 0);
-  if (!items.length && !nArch){ toast("Spunta almeno una persona da salvare."); return; }
+  const nShut = U.groups.filter(g => g.chiuso).length;
+  if (!items.length && !nArch && !nShut){ toast("Spunta almeno una persona da salvare."); return; }
   const seen = new Set();
   for (const {g, p} of items){
     if (!p.matchId && !String(p.newName).trim()){ toast(`Scrivi il nome da usare per ${p.full}.`); return; }
@@ -3184,12 +3197,15 @@ async function saveUpload(btn){
     U.groups.forEach(g => (g.archive || []).forEach(a => { (perExt[g.date] = perExt[g.date] || {})[slugOf(a.full)] = {n: a.full, bl: a.bl}; }));
     U.groups.forEach(g => (g.abs || new Map()).forEach(a => { perAbs[g.date] = perAbs[g.date] || {};
       if (a.match) perAbs[g.date][a.match] = a.abs || "AVIS"; else (perExt[g.date] = perExt[g.date] || {})[slugOf(a.full)] = {n: a.full, bl: [], abs: a.abs || "AVIS"}; }));
-    const dates = Object.keys(perDate).sort(), all = [...new Set([...dates, ...Object.keys(perExt)])].sort();
+    const perShut = {}; U.groups.forEach(g => { if (g.chiuso) perShut[g.date] = g.chiuso; });
+    const dates = Object.keys(perDate).sort(), all = [...new Set([...dates, ...Object.keys(perExt), ...Object.keys(perShut)])].sort();
     for (const [i, d] of all.entries()){
       if (all.length > 3) btn.textContent = `Salvo… ${i + 1} di ${all.length}`;
       const ref = S.db.doc("shifts/" + d), cur = await ref.get(), up = {};
       if (perDate[d]) up.rows = perDate[d]; if (perExt[d]) up.ext = perExt[d];
       if (perDate[d] || perAbs[d]) up.abs = perAbs[d] || {};
+      /* giorno di chiusura: lo segno; se lo ricarichi senza la riga CHIUSO torna un giorno normale */
+      if (perShut[d]) up.chiuso = perShut[d]; else if (perDate[d] && cur.exists && (cur.data() || {}).chiuso) up.chiuso = "";
       if (cur.exists) await ref.update(up); else await ref.set({date: d, rows: {}, ...up});
     }
     for (const [sid, full] of Object.entries(newFull)) await claimArchive(sid, full);
@@ -3383,6 +3399,7 @@ const ICO = {
   info: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg>`,
   bed: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V6"/><path d="M3 14h18v4"/><path d="M21 14v-2.5A2.5 2.5 0 0 0 18.5 9H11v5"/><circle cx="7" cy="11" r="1.8"/></svg>`,
   drop: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6c.4 0 .7.2.9.5 1.6 2.4 6.1 8.3 6.1 12a7 7 0 0 1-14 0c0-3.7 4.5-9.6 6.1-12 .2-.3.5-.5.9-.5z"/></svg>`,
+  shut: sv(`<path d="M4 10.5V20h16v-9.5"/><path d="M3 10.5 5 4h14l2 6.5"/><path d="M3 10.5c0 1.4 1.3 2.5 3 2.5s3-1.1 3-2.5c0 1.4 1.3 2.5 3 2.5s3-1.1 3-2.5c0 1.4 1.3 2.5 3 2.5s3-1.1 3-2.5"/><path d="M9.5 20v-4.5h5V20"/>`),
   chart: sv(`<path d="M4 20h16"/><path d="M7 16v-4M12 16V5M17 16V9"/>`),
   me: sv(`<circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4.2 4.3-6.5 8-6.5s6.8 2.3 8 6.5"/>`),
   cal: sv(`<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>`),
@@ -4091,6 +4108,8 @@ const myRows = (date, id) => { const d = P.shifts[date] || S.shifts[date]; retur
 const known = date => !!(P.shifts[date] || S.shifts[date]);
 /* AVIS (donazione del sangue): giornata pagata, di solito 8 ore, ma non sei in turno (sta in shifts/{giorno}.abs) */
 const AVIS_MIN = 8 * 60;
+/* negozio chiuso quel giorno (Capodanno, Natale…): shifts/<giorno>.chiuso = nome della festa; non lavora nessuno */
+const chiusoOf = date => { const d = P.shifts[date] || S.shifts[date] || (S.hist || {})[date] || {}; return typeof d.chiuso === "string" ? d.chiuso.trim() : ""; };
 const absOf = (date, id) => { const d = P.shifts[date] || S.shifts[date] || {}; return (d.abs && d.abs[id]) || ""; };
 /* motivo di un giorno senza turno, con la dicitura del foglio */
 const ABSN = {R: "Riposo", A: "Assente", F: "Ferie", FER: "Ferie", AVIS: "AVIS", MAL: "Malattia", PERM: "Permesso", ROL: "ROL", CONG: "Congedo", MAT: "Maternità"};
@@ -4157,6 +4176,7 @@ function heroDay(id, d){
       ${isT && nm >= a && nm <= z ? `<span class="nw" style="left:calc(${x(nm)} - 1.5px)"></span>` : ""}
       <span class="tk" style="left:0">${a / 60}</span><span class="tk" style="left:50%">${(a + W / 2) / 60 | 0}</span><span class="tk l" style="left:100%">${z / 60}</span></div>`;
   } else if (avis){ big = `<span class="nbt avis"><i aria-hidden="true">${ICO.drop}</i>AVIS</span>`; meta = `Donazione del sangue · giornata pagata (${hm(AVIS_MIN)}), non sei in turno`; }
+  else if (chiusoOf(d)){ chip = ""; big = `<span class="nbt shut"><i aria-hidden="true">${ICO.shut}</i>${esc(chiusoOf(d))}</span>`; meta = `Negozio chiuso: ${isT ? "oggi" : "quel giorno"} non lavora nessuno.`; }
   else if (known(d)){ chip = ""; big = `<span class="nbt">${esc(absOf(d, id) ? absName(absOf(d, id)) : "Riposo")}</span>`; meta = isT ? "Oggi non sei in turno. Goditela." : g > 0 ? "Quel giorno non sei in turno." : "Quel giorno eri a riposo."; }
   else { chip = ""; big = `<span class="nbt dash">—</span>`; meta = isT ? "I turni di oggi non sono ancora stati caricati." : "I turni di quel giorno non sono ancora stati caricati."; }
   /* riposo o non caricato: la barra del giorno resta, vuota, così la scheda ha sempre la stessa forma */
@@ -4164,7 +4184,7 @@ function heroDay(id, d){
     line = `<div class="dayline off" aria-hidden="true"><span class="tr"></span>${isT && nm >= a && nm <= z ? `<span class="nw" style="left:calc(${x(nm)} - 1.5px)"></span>` : ""}<span class="tk" style="left:0">8</span><span class="tk" style="left:50%">15</span><span class="tk l" style="left:100%">22</span></div>`; }
   /* l'unica scheda per scorrere i giorni: frecce ai lati, al centro oggi o la data («Torna a oggi» è il tasto rosso in basso) */
   /* il bollino del cambio turno solo nei giorni con i turni già caricati; lo spazio resta, così la scheda non cambia altezza */
-  const cxRoom = NEWCX() && d >= t && id === meId(), cxOn = cxRoom && (bl.length > 0 || known(d)); if (NEWCX()) line = "";
+  const cxRoom = NEWCX() && d >= t && id === meId(), cxOn = cxRoom && (bl.length > 0 || known(d)) && !(chiusoOf(d) && !bl.length); if (NEWCX()) line = "";
   const nl = NEWCX(), arr = `<button type="button" class="hn-arr l" data-act="me-dprev" aria-label="Giorno prima">${ICO.back}</button>
       <button type="button" class="hn-arr r flip" data-act="me-dnext" aria-label="Giorno dopo">${ICO.back}</button>`;
   const bigH = `<div class="hero-big${multi ? " multi" : ""}"${bl.length ? ` style="--w:${(Math.max(...bl.map(b => fmtR(b).length)) * .62 + 1.7).toFixed(2)}"` : ""}>${big}</div>`;
@@ -5070,12 +5090,12 @@ function renderMe(){
     if (bl.length) return bl.every(b => blkGroup(b, sid) === "NEUTRO") ? {c: "neu", l: sigName(sigKey(bl[0].g)) || "Formazione", ic: ICO.clip, o: 1} : null;   // inventario, formazione…
     const a = absOf(d, sid); return a === "AVIS" ? {c: "avis", l: "AVIS", ic: ICO.drop, o: 0} : a === "F" || a === "FER" ? {c: "fer", l: "Ferie", ic: ICO.palm, o: 2}
       : a ? {c: "oth", l: absName(a), ic: ICO.info, o: 3} : {c: "rip", l: "Riposo", ic: ICO.bed, o: 4}; };
-  const rest = NEWMATES() && known(d) ? (S.staff || []).filter(o => o.id !== id && !o.hide && optHas(pickO, o.id)).map(o => ({st: o, why: whyOf(o.id)})).filter(x => x.why && !mates.some(m => m.st.id === x.st.id))
+  const rest = NEWMATES() && known(d) && !chiusoOf(d) ? (S.staff || []).filter(o => o.id !== id && !o.hide && optHas(pickO, o.id)).map(o => ({st: o, why: whyOf(o.id)})).filter(x => x.why && !mates.some(m => m.st.id === x.st.id))
     .sort((a, b) => a.why.o - b.why.o || showName(a.st).localeCompare(showName(b.st))) : [];
   const restHtml = rest.length ? `<div class="mt-rest"><div class="mt-sep kr" aria-hidden="true"><span class="mt-lab"><i class="mt-ic">${ICO.bed}</i>Non in turno</span></div>
     <ul class="rest-l">${rest.map(x => `<li><span class="nm">${esc(showName(x.st))}</span><em class="why ${x.why.c}">${x.why.ic}${esc(x.why.l)}</em></li>`).join("")}</ul></div>` : "";
   const BKL = ["Con te", "Vi incrociate per poco", "Non vi incrociate"];
-  const mtPick = known(d) && opts.length > 1 ? `<label class="mt-pick"><select data-mates-d="${d}" aria-label="Quale reparto vedere">${opts.map(o => `<option value="${esc(o.v)}" ${o.v === pick ? "selected" : ""}>${esc(o.l)}</option>`).join("")}</select></label>` : "";
+  const mtPick = known(d) && !chiusoOf(d) && opts.length > 1 ? `<label class="mt-pick"><select data-mates-d="${d}" aria-label="Quale reparto vedere">${opts.map(o => `<option value="${esc(o.v)}" ${o.v === pick ? "selected" : ""}>${esc(o.l)}</option>`).join("")}</select></label>` : "";
   const wdays = [...Array(7)].map((_, i) => addDays(P.week, i));
   const wTot = wdays.reduce((s, d) => s + paidMins(d, id), 0);
   const wMaxDay = Math.max(9 * 60, ...wdays.map(d => paidMins(d, id)));
@@ -5092,8 +5112,8 @@ function renderMe(){
   const cmp = !contr ? "Puoi impostare le ore da contratto nelle impostazioni" : wTot === contr * 60 ? `In linea con il contratto (${contr} h)` : wTot > contr * 60 ? `${hm(wTot - contr * 60)} in più del contratto (${contr} h)` : `${hm(contr * 60 - wTot)} in meno del contratto (${contr} h)`;
   const col = d => d === "alt" ? "ink-3" : d;
   const matesTitle = isT ? "In turno oggi" : `In turno ${relShort(d) === "Domani" || relShort(d) === "Ieri" ? relShort(d).toLowerCase() : dayShort(d).toLowerCase()}`;
-  const matesCard = mates.length || !isT || mtPick || rest.length ? `<section class="card mates-c${isT ? "" : " silver"}${P.anim ? " in-" + P.anim : ""}"><h2>${esc(matesTitle)}${mates.length ? `<small>${mates.length}</small>` : ""}</h2>${mtPick}${mates.length ? `<ul class="mates">${mates.map((x, k) => { const sep = bkN > 1 && (k === 0 || mates[k - 1].bk !== x.bk) ? `<li class="mt-sep k${x.bk}" aria-hidden="true"><span class="mt-lab"><i class="mt-ic">${[ICO.ovFull, ICO.ovSome, ICO.ovNone][x.bk]}</i>${BKL[x.bk]}</span></li>` : ""; const w = dayBl.some(a => x.bl.some(b => { const ga = blkGroup(a, id), gb = blkGroup(b, x.st.id); return ga !== "NEUTRO" && (ga === gb || ga === "REGIA" || gb === "REGIA") && toMin(a.s) < toMin(b.e) && toMin(b.s) < toMin(a.e); })); return `${sep}<li class="${bkN > 1 ? "b" + x.bk : ""}">${S.avatars[x.st.id] ? `<button type="button" class="av me-av ${dCls(deptsOf(x.bl, x.st.id)[0])}" data-act="av-zoom" data-sid="${esc(x.st.id)}" aria-label="Guarda la foto di ${esc(showName(x.st))}">${avIn(x.st.id, showName(x.st))}</button>` : `<span class="av ${dCls(deptsOf(x.bl, x.st.id)[0])}">${avIn(x.st.id, showName(x.st))}</span>`}<b>${esc(showName(x.st))}</b><span class="num">${fasceNb(x.bl)}</span><small style="color:var(--ink-3)">${esc(deptsLabel(x.bl, x.st.id))}${NEWMATES() ? (x.ov > 0 && dayBl.length ? ` · <span class="w${x.bk}">${hm(x.ov)} insieme</span>` : "") : w && x.bk === 0 ? ` · <span class="w0">con te</span>` : x.bk === 1 && dayBl.length ? ` · <span class="w1">${hm(x.ov)} insieme</span>` : ""}</small></li>`; }).join("")}</ul>`
-      : `<p class="mut">${known(d) ? `${pickO.e || `Nessun altro collega ${pickO.n ? "in " + esc(pickO.n) + " " : ""}`.trim()} ${isT ? "oggi" : "quel giorno"}.` : "I turni di quel giorno non sono ancora stati caricati."}</p>`}${restHtml}</section>` : "";
+  const matesCard = mates.length || !isT || mtPick || rest.length || chiusoOf(d) ? `<section class="card mates-c${isT ? "" : " silver"}${P.anim ? " in-" + P.anim : ""}"><h2>${esc(matesTitle)}${mates.length ? `<small>${mates.length}</small>` : ""}</h2>${mtPick}${mates.length ? `<ul class="mates">${mates.map((x, k) => { const sep = bkN > 1 && (k === 0 || mates[k - 1].bk !== x.bk) ? `<li class="mt-sep k${x.bk}" aria-hidden="true"><span class="mt-lab"><i class="mt-ic">${[ICO.ovFull, ICO.ovSome, ICO.ovNone][x.bk]}</i>${BKL[x.bk]}</span></li>` : ""; const w = dayBl.some(a => x.bl.some(b => { const ga = blkGroup(a, id), gb = blkGroup(b, x.st.id); return ga !== "NEUTRO" && (ga === gb || ga === "REGIA" || gb === "REGIA") && toMin(a.s) < toMin(b.e) && toMin(b.s) < toMin(a.e); })); return `${sep}<li class="${bkN > 1 ? "b" + x.bk : ""}">${S.avatars[x.st.id] ? `<button type="button" class="av me-av ${dCls(deptsOf(x.bl, x.st.id)[0])}" data-act="av-zoom" data-sid="${esc(x.st.id)}" aria-label="Guarda la foto di ${esc(showName(x.st))}">${avIn(x.st.id, showName(x.st))}</button>` : `<span class="av ${dCls(deptsOf(x.bl, x.st.id)[0])}">${avIn(x.st.id, showName(x.st))}</span>`}<b>${esc(showName(x.st))}</b><span class="num">${fasceNb(x.bl)}</span><small style="color:var(--ink-3)">${esc(deptsLabel(x.bl, x.st.id))}${NEWMATES() ? (x.ov > 0 && dayBl.length ? ` · <span class="w${x.bk}">${hm(x.ov)} insieme</span>` : "") : w && x.bk === 0 ? ` · <span class="w0">con te</span>` : x.bk === 1 && dayBl.length ? ` · <span class="w1">${hm(x.ov)} insieme</span>` : ""}</small></li>`; }).join("")}</ul>`
+      : `<p class="mut">${chiusoOf(d) && !mates.length ? `${esc(chiusoOf(d))}: negozio chiuso, non lavora nessuno.` : known(d) ? `${pickO.e || `Nessun altro collega ${pickO.n ? "in " + esc(pickO.n) + " " : ""}`.trim()} ${isT ? "oggi" : "quel giorno"}.` : "I turni di quel giorno non sono ancora stati caricati."}</p>`}${restHtml}</section>` : "";
   try { bdayFx(); } catch {}
   const fabWas = !!el.querySelector(".today-fab");
   el.innerHTML = `<div class="ph${P.browse ? " browsing" : ""}">
@@ -5115,7 +5135,7 @@ function renderMe(){
     <section class="card">
       <div class="me-nav"><button class="icon-btn" data-act="me-wprev" aria-label="Settimana prima">${ICO.back}</button><h2>Settimana ${esc(wLabel)}</h2><button class="icon-btn flip" data-act="me-wnext" aria-label="Settimana dopo">${ICO.back}</button></div>
       <div class="strip">${wdays.map(x => { const bl = sorted(myRows(x, id)), dt = pd(x), mm = paidMins(x, id), av = !bl.length && mm > 0; return `<button type="button" class="sd ${dCls(deptsOf(bl, id)[0] || dept)}${av ? " avis" : ""} ${x === t ? "today" : ""} ${P.browse && x === d && !isT ? "vw" : ""} ${!bl.length && !known(x) ? "unk" : ""}" data-act="me-day" data-d="${x}" aria-label="${esc(capitalize(dateLong(x)))}${bl.length ? ", " + bl.map(fmtR).join(" e ") : av ? ", donazione AVIS" : ""}" ${P.browse && x === d ? `aria-current="date"` : ""}><span class="dl">${GS[dt.getDay()].toUpperCase()}</span><span class="dn">${dt.getDate()}</span><span class="bar"><i style="height:${Math.round(mm / wMaxDay * 100)}%"></i></span><span class="hh">${av ? "AVIS" : mm ? hmShort(mm) : ""}</span></button>`; }).join("")}</div>
-      <ul class="daylist${NEWWEEK() ? " wk2" : ""}">${wdays.map(d0 => { const d = d0, bl = sorted(myRows(d, id)), dt = pd(d), oth = bl.some(b => blkDept(b, id) === "alt"); return `<li class="${d === t ? "is-today" : ""} ${P.browse && d === viewDay() && d !== t ? "is-view" : ""} ${bl.length || absOf(d, id) ? "" : "off"}" data-act="me-day" data-d="${d}">${NEWWEEK() ? `<span class="d"><small>${GS[dt.getDay()]}</small><b>${dt.getDate()}</b></span>` : `<span class="d">${GS[dt.getDay()]} ${dt.getDate()}</span>`}<span class="h">${bl.length ? (NEWWEEK() ? wkFasce(bl, id) : nbList(bl) + (oth ? `<small class="dl-dep">${esc(deptsLabel(bl, id))}</small>` : "")) : absOf(d, id) === "AVIS" ? `<span class="dl-avis">${ICO.drop}Donazione AVIS</span>` : known(d) ? esc(absOf(d, id) ? absName(absOf(d, id)) : "Riposo") : "Non ancora caricato"}</span><span class="t">${bl.length ? hm(mins(bl)) : absOf(d, id) === "AVIS" ? hm(AVIS_MIN) : ""}</span></li>`; }).join("")}</ul>
+      <ul class="daylist${NEWWEEK() ? " wk2" : ""}">${wdays.map(d0 => { const d = d0, bl = sorted(myRows(d, id)), dt = pd(d), oth = bl.some(b => blkDept(b, id) === "alt"); return `<li class="${d === t ? "is-today" : ""} ${P.browse && d === viewDay() && d !== t ? "is-view" : ""} ${bl.length || absOf(d, id) ? "" : "off"}" data-act="me-day" data-d="${d}">${NEWWEEK() ? `<span class="d"><small>${GS[dt.getDay()]}</small><b>${dt.getDate()}</b></span>` : `<span class="d">${GS[dt.getDay()]} ${dt.getDate()}</span>`}<span class="h">${bl.length ? (NEWWEEK() ? wkFasce(bl, id) : nbList(bl) + (oth ? `<small class="dl-dep">${esc(deptsLabel(bl, id))}</small>` : "")) : absOf(d, id) === "AVIS" ? `<span class="dl-avis">${ICO.drop}Donazione AVIS</span>` : chiusoOf(d) ? `<span class="dl-shut">${ICO.shut}${esc(chiusoOf(d))} · chiuso</span>` : known(d) ? esc(absOf(d, id) ? absName(absOf(d, id)) : "Riposo") : "Non ancora caricato"}</span><span class="t">${bl.length ? hm(mins(bl)) : absOf(d, id) === "AVIS" ? hm(AVIS_MIN) : ""}</span></li>`; }).join("")}</ul>
       <div class="wtot"><svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle class="bgc" cx="42" cy="42" r="${R}"/><circle class="fg" cx="42" cy="42" r="${R}" style="stroke:var(--${col(dept)})" stroke-dasharray="${(C * frac).toFixed(1)} ${C.toFixed(1)}"/></svg>
         <div><span>Monte ore della settimana</span><b>${hm(wTot)}</b><span>${esc(cmp)}</span></div></div>
       ${P.week !== monday(t) && !P.browse ? `<button class="btn ghost" data-act="me-wtoday">Torna a questa settimana</button>` : ""}
@@ -5924,7 +5944,7 @@ document.addEventListener("click", async e => {
   if (act === "up-paste"){
     const t = ($("#upPaste") || {}).value || ""; U.paste = t;
     const out = parseClaude(t);
-    if (!out.days.some(d => d.rows.length)){ U.pasteOpen = true; U.err = "Non trovo righe nella lettura incollata: copia tutta la risposta di Claude, dalla riga TURNI in giù."; return renderUpload(); }
+    if (!out.days.some(d => d.rows.length || d.chiuso)){ U.pasteOpen = true; U.err = "Non trovo righe nella lettura incollata: copia tutta la risposta di Claude, dalla riga TURNI in giù."; return renderUpload(); }
     U.err = ""; U.groups = []; U.doubts = []; U.model = "Claude";
     ingest([{i: -1, out}]); U.step = "review"; U.pasteOpen = false; renderUpload(); window.scrollTo(0, 0); return;
   }

@@ -101,7 +101,7 @@ Hai solo le foto dei fogli? Mandale a Claude con la skill «leggi-fogli-turni»,
 Il file da modificare è **`sorgente/index.html`**: è quello leggibile, con i commenti. L'`index.html` nella radice si genera da lì ed è la versione compatta (circa un quarto più leggera) che pubblica GitHub: **non modificarlo a mano**.
 
 1. Fai le modifiche in `sorgente/index.html`.
-2. A ogni versione cambia il numero (per esempio `2026.12.25-126`) sia in `sorgente/index.html` sia in `sw.js` (riga `CACHE`): così i telefoni scaricano quella nuova.
+2. A ogni versione cambia il numero (per esempio `2026.12.27-127`) sia in `sorgente/index.html` sia in `sw.js` (riga `CACHE`): così i telefoni scaricano quella nuova.
 3. Lancia `python3 controlli/costruisci.py`: rigenera `index.html` (serve esbuild).
 4. Carica su GitHub insieme `sorgente/index.html`, `index.html` e `sw.js`.
 
@@ -114,6 +114,10 @@ Il bollino azzurro sotto la scheda del giorno (La mia area) apre il cambio turno
 Anche quando sei tu a chiedere uno scambio a un collega che ha già l'app, la richiesta va prima a lui: in **Messaggi**, aprendo la richiesta, vedi «Maria non ha ancora risposto», «Maria ha accettato» o «Maria ha rifiutato» (quando risponde ti arriva anche la notifica). A quel punto premi **Accetta** e i turni si aggiornano. Ogni richiesta con un collega di mezzo passa **sempre** prima da lui, anche se non ha ancora l'app: in quel caso ti arriva l'avviso «il collega non ha l'app», lo senti tu e poi premi **Accetta senza aspettare**.
 
 Le regole di Firestore per i cambi turno sono nel file `firestore.rules` (blocco `match /cambi/{id}`): si copiano in Firebase › Firestore › Regole e si pubblicano.
+
+## Giorni di chiusura
+
+Per un giorno in cui il negozio è chiuso (Capodanno, Natale…) la lettura di Claude ha sotto «TURNI <data>» la riga «CHIUSO Capodanno». Incollata e salvata, quel giorno i colleghi vedono «Capodanno · negozio chiuso» invece di «Riposo» e non possono chiedere cambi. Se lo ricarichi senza quella riga torna un giorno normale. Il dato sta in `shifts/<giorno>.chiuso`.
 
 ## Statistiche
 
